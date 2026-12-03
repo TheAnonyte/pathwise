@@ -111,6 +111,12 @@ class CVGenerateRequest(BaseModel):
     ai_answers: Optional[List[Dict[str, str]]] = None
 
 
+class CertFinderRequest(BaseModel):
+    skills: List[str]
+    target_job_title: str
+    has_student_id: bool = True
+
+
 # Health check endpoint
 @app.get("/")
 async def root():
@@ -356,6 +362,22 @@ async def cv_builder_generate(request: CVGenerateRequest):
             ai_answers=request.ai_answers,
         )
         return {"success": True, "cv": result.model_dump()}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+
+
+@app.post("/api/find-certifications")
+async def find_certifications(request: CertFinderRequest):
+    """Find cheapest/free globally recognized certifications and Student ID perks."""
+    try:
+        result = gemini_service.find_affordable_certifications(
+            skills_or_query=request.skills,
+            target_job_title=request.target_job_title,
+            has_student_id=request.has_student_id,
+        )
+        return {"success": True, "data": result.model_dump()}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:

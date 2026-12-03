@@ -144,6 +144,32 @@ class GeneratedATSResume(BaseModel):
     plain_text_resume: str
 
 
+class CertificationOption(BaseModel):
+    skill_or_topic: str
+    credential_name: str
+    provider: str
+    recognition_level: str  # "Globally Recognized", "Industry Standard", "Verified Credential"
+    cost_tier: str  # "100% Free", "Free Audit / Financial Aid", "Student Discount"
+    estimated_cost: str
+    student_id_benefit: str
+    how_to_claim: str
+    official_url: str
+
+
+class StudentPerkItem(BaseModel):
+    program_name: str
+    provider: str
+    benefit_summary: str
+    eligibility: str
+    official_url: str
+
+
+class CertificationFinderResponse(BaseModel):
+    strategy_summary: str
+    recommendations: List[CertificationOption]
+    student_perks: List[StudentPerkItem] = Field(default_factory=list)
+
+
 class GeminiService:
     """Handles all Gemini AI interactions for career analysis"""
     
@@ -683,3 +709,62 @@ Return ONLY valid JSON matching this schema:
             return GeneratedATSResume(**data)
         except Exception as e:
             raise ValueError(f"Failed to build ATS resume: {str(e)}")
+
+    def find_affordable_certifications(
+        self,
+        skills_or_query: List[str],
+        target_job_title: str,
+        has_student_id: bool = True,
+    ) -> CertificationFinderResponse:
+        """Recommend the cheapest/free globally recognized certifications and Student ID perks."""
+        topics = ", ".join([s.strip() for s in skills_or_query if s.strip()]) or target_job_title
+        student_note = (
+            "The candidate HAS a valid Student ID / university (.edu) email — prioritize official student packs, free academic vouchers, and verified student exam discounts."
+            if has_student_id
+            else "The candidate does NOT have a student ID — prioritize 100% free open credentials, Coursera financial aid, and lowest-cost globally recognized options."
+        )
+        prompt = f"""
+You are a global technical career & certification advisor helping a candidate targeting: {target_job_title}.
+
+**Skills / Certifications Requested:** {topics}
+**Student Status:** {student_note}
+
+**Task:**
+1. Recommend 4 to 6 of the **cheapest or completely free, globally recognized** certifications, badges, or verified credentials covering those exact skills.
+   - Examples of real globally recognized programs: GitHub Student Developer Pack, Microsoft Learn / Azure Fundamentals (Student discount), AWS Educate / AWS Skill Builder, Google Cloud Skills Boost, freeCodeCamp certifications, MongoDB University, Cisco Networking Academy, Linux Foundation free courses, Coursera Financial Aid, Kaggle Learn, Harvard CS50.
+   - Only provide official well-known portal URLs (e.g., https://education.github.com/pack, https://learn.microsoft.com/, https://www.freecodecamp.org/learn, https://explore.skillbuilder.aws/, https://cloud.google.com/edu, https://learn.mongodb.com/, https://www.coursera.org/financial-aid). Never invent fake promo codes or fake URLs.
+2. Include 3 to 4 high-value **Global Student ID Benefits** (`student_perks`) relevant to {target_job_title} (free cloud credits, IDE licenses, exam discounts, or learning platforms).
+
+Return ONLY valid JSON matching this schema:
+{{
+  "strategy_summary": "1-2 sentence advice on sequencing these free/low-cost credentials for maximum resume impact.",
+  "recommendations": [
+    {{
+      "skill_or_topic": "Cloud & DevOps",
+      "credential_name": "Microsoft Certified: Azure Fundamentals (AZ-900)",
+      "provider": "Microsoft Learn",
+      "recognition_level": "Globally Recognized",
+      "cost_tier": "Student Discount",
+      "estimated_cost": "Free learning path; exam discounted ~30-45% (or free via academic voucher events)",
+      "student_id_benefit": "Verify academic status on Microsoft Learn for student exam discounts and free Azure for Students credits.",
+      "how_to_claim": "Complete the free Microsoft Learn path and verify your .edu / student ID at Pearson VUE checkout.",
+      "official_url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/"
+    }}
+  ],
+  "student_perks": [
+    {{
+      "program_name": "GitHub Student Developer Pack",
+      "provider": "GitHub Education",
+      "benefit_summary": "Free cloud credits (Azure/DigitalOcean), JetBrains IDEs, free domains, and developer tools.",
+      "eligibility": "Valid school email (.edu) or uploaded student ID card.",
+      "official_url": "https://education.github.com/pack"
+    }}
+  ]
+}}
+"""
+        try:
+            response_text = self._generate_with_fallback(prompt, json_mode=True)
+            data = self._parse_json_response(response_text)
+            return CertificationFinderResponse(**data)
+        except Exception as e:
+            raise ValueError(f"Failed to find certifications: {str(e)}")

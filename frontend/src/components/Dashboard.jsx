@@ -18,6 +18,7 @@ import {
     FileEdit,
     Flame,
     FolderGit2,
+    GraduationCap,
     Layers,
     LayoutDashboard,
     Lock,
@@ -34,6 +35,7 @@ import {
 import { apiUrl } from '../config/api'
 import ATSResumeBuilder from './ATSResumeBuilder'
 import CareerChatbot from './CareerChatbot'
+import CertPerksTab from './CertPerksTab'
 import MockInterviewTab from './MockInterviewTab'
 import ProjectBlueprintModal from './ProjectBlueprintModal'
 import ResumeRewriterTab from './ResumeRewriterTab'
@@ -243,6 +245,12 @@ export default function Dashboard({
         if (firstTime) showXpNotification('CV Architect Unlocked!', '+60 XP')
     }
 
+    const handleCertsFound = () => {
+        const firstTime = !questStats.certsExplored
+        setQuestStats((prev) => ({ ...prev, certsExplored: true }))
+        if (firstTime) showXpNotification('Cert Pathfinder Unlocked!', '+30 XP')
+    }
+
     const handleAnalyzeBuiltCv = async (plainText, builtJobTitle) => {
         const response = await axios.post(
             apiUrl('/api/analyze-resume-text'),
@@ -344,6 +352,7 @@ export default function Dashboard({
         { id: 'interview', label: 'Arena', icon: Mic },
         { id: 'rewriter', label: 'ATS Forge', icon: FileEdit },
         { id: 'cv-builder', label: 'CV Builder', icon: FileCheck2 },
+        { id: 'certs', label: 'Certs & Perks', icon: GraduationCap },
         { id: 'pivot', label: 'Role Pivot', icon: Compass },
     ]
 
@@ -1113,7 +1122,18 @@ export default function Dashboard({
                     </div>
                 )}
 
-                {/* TAB 7: ROLE PIVOT */}
+                {/* TAB 7: CERTS & STUDENT ID PERKS */}
+                {activeTab === 'certs' && (
+                    <div className="animate-pop-in">
+                        <CertPerksTab
+                            missingSkills={missingSkills}
+                            targetJobTitle={targetJobTitle}
+                            onCertsFound={handleCertsFound}
+                        />
+                    </div>
+                )}
+
+                {/* TAB 8: ROLE PIVOT */}
                 {activeTab === 'pivot' && (
                     <div className="animate-pop-in">
                         <RolePivotTab
