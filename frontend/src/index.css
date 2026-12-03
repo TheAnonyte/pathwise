@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Team ANONYTE Dark Theme */
+:root {
+  --neon-cyan: #00f0ff;
+  --neon-purple: #b000ff;
+  --neon-pink: #ff00aa;
+  --dark-bg: #0a0a0f;
+  --dark-card: #1a1a2e;
+  --dark-border: #2a2a3e;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--dark-bg);
+  color: #ffffff;
+  overflow-x: hidden;
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: rgba(20, 20, 38, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-subtle {
+  background: rgba(26, 26, 46, 0.55);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Subtle cyber grid background */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Neon glow effects */
+.neon-glow-cyan {
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35), 0 0 28px rgba(0, 240, 255, 0.15);
+}
+
+.neon-glow-purple {
+  box-shadow: 0 0 12px rgba(176, 0, 255, 0.35), 0 0 28px rgba(176, 0, 255, 0.15);
+}
+
+.neon-glow-pink {
+  box-shadow: 0 0 12px rgba(255, 0, 170, 0.35), 0 0 28px rgba(255, 0, 170, 0.15);
+}
+
+/* Gradient backgrounds */
+.gradient-neon {
+  background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-purple) 50%, var(--neon-pink) 100%);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--dark-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--neon-cyan);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-purple);
+}
+
+/* Button hover effects */
+button:hover {
+  transform: translateY(-2px);
+}
+
+button:active {
+  transform: translateY(0);
+}

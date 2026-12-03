@@ -1,0 +1,443 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import axios from 'axios'
+import {
+    AlertCircle,
+    ArrowRight,
+    CheckCircle2,
+    ChevronDown,
+    ChevronUp,
+    Compass,
+    FileText,
+    Play,
+    Sparkles,
+    Target,
+    Upload,
+    X,
+    Zap,
+} from 'lucide-react'
+import { apiUrl } from '../config/api'
+import { SAMPLE_PRESETS } from '../data/samplePresets'
+
+const ANALYSIS_STEPS = [
+    'Extracting text & structure from PDF',
+    'Mapping your current technical skills',
+    'Evaluating skill gaps against target role',
+    'Generating personalized roadmap & projects',
+]
+
+function formatFileSize(bytes) {
+    if (!bytes) return ''
+    if (bytes < 1024) return `${bytes} B`
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
+
+export default function LandingPage({
+    hasExistingAnalysis,
+    setAnalysisData,
+    setResumeText,
+    setTargetJobTitle,
+}) {
+    const navigate = useNavigate()
+    const [jobTitle, setJobTitle] = useState('')
+    const [jobDescription, setJobDescription] = useState('')
+    const [showJobDescription, setShowJobDescription] = useState(false)
+    const [resume, setResume] = useState(null)
+    const [isDragging, setIsDragging] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const [loadingStep, setLoadingStep] = useState(0)
+    const [elapsedSeconds, setElapsedSeconds] = useState(0)
+    const [error, setError] = useState('')
+
+    useEffect(() => {
+        if (!loading) {
+            setLoadingStep(0)
+            setElapsedSeconds(0)
+            return
+        }
+
+        const stepInterval = setInterval(() => {
+            setLoadingStep((prev) => (prev < ANALYSIS_STEPS.length - 1 ? prev + 1 : prev))
+        }, 2400)
+
+        const timerInterval = setInterval(() => {
+            setElapsedSeconds((prev) => prev + 1)
+        }, 1000)
+
+        return () => {
+            clearInterval(stepInterval)
+            clearInterval(timerInterval)
+        }
+    }, [loading])
+
+    const validateAndSetFile = (file) => {
+        if (!file) return
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
+        if (isPdf) {
+            setResume(file)
+            setError('')
+        } else {
+            setError('Please upload a valid PDF file (.pdf)')
+            setResume(null)
+        }
+    }
+
+    const handleFileChange = (e) => {
+        validateAndSetFile(e.target.files?.[0])
+    }
+
+    const handleDragOver = (e) => {
+        e.preventDefault()
+        if (!loading) setIsDragging(true)
+    }
+
+    const handleDragLeave = (e) => {
+        e.preventDefault()
+        setIsDragging(false)
+    }
+
+    const handleDrop = (e) => {
+        e.preventDefault()
+        setIsDragging(false)
+        if (loading) return
+        validateAndSetFile(e.dataTransfer.files?.[0])
+    }
+
+    const handleLoadPreset = (preset) => {
+        setAnalysisData({ ...preset.analysisData, _isDemo: true })
+        setTargetJobTitle(preset.targetJobTitle)
+        setResumeText(preset.resumeText)
+        navigate('/dashboard')
+    }
+
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+
+        if (!jobTitle.trim()) {
+            setError('Please enter a target job title')
+            return
+        }
+
+        if (!resume) {
+            setError('Please upload your resume (PDF)')
+            return
+        }
+
+        setLoading(true)
+        setError('')
+
+        try {
+            const formData = new FormData()
+            formData.append('resume', resume)
+            formData.append('target_job_title', jobTitle.trim())
+            formData.append('include_resources', 'true')
+            formData.append('include_projects', 'true')
+            if (jobDescription.trim()) {
+                formData.append('job_description', jobDescription.trim())
+            }
+
+            const response = await axios.post(apiUrl('/api/analyze-resume'), formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+                timeout: 60000,
+            })
+
+            if (response.data.success) {
+                setAnalysisData(response.data.data)
+                setTargetJobTitle(jobTitle.trim())
+                setResumeText(response.data.resume_text || '')
+                navigate('/dashboard')
+            } else {
+                setError('Analysis failed. Please try again.')
+            }
+        } catch (err) {
+            if (err.code === 'ECONNABORTED') {
+                setError('Request timed out. Please try again.')
+            } else if (err.response) {
+                setError(err.response.data.detail || 'Server error. Please try again.')
+            } else if (err.request) {
+                setError('Cannot connect to server. Please ensure the backend is running.')
+            } else {
+                setError('An unexpected error occurred.')
+            }
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    return (
+        <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-hidden bg-grid-pattern">
+            {/* Ambient background orbs */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <div className="absolute w-96 h-96 bg-neon-cyan opacity-10 rounded-full blur-3xl -top-48 -left-48 animate-float" />
+                <div
+                    className="absolute w-96 h-96 bg-neon-purple opacity-10 rounded-full blur-3xl -bottom-48 -right-48 animate-float"
+                    style={{ animationDelay: '1.2s' }}
+                />
+            </div>
+
+            <div className="max-w-2xl w-full relative z-10 py-6">
+                {/* Header */}
+                <div className="text-center mb-8">
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dark-card/90 border border-neon-cyan/30 text-xs font-medium text-neon-cyan mb-4">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>AI Career Intelligence by Team Anonyte &amp; BrainByte</span>
+                    </div>
+                    <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight mb-3 bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink bg-clip-text text-transparent">
+                        Pathwise AI
+                    </h1>
+                    <p className="text-base sm:text-lg text-gray-300 max-w-xl mx-auto">
+                        Upload your resume to uncover skill gaps, benchmark job readiness, and get a step-by-step learning roadmap.
+                    </p>
+                </div>
+
+                {/* Main Form Card */}
+                <div className="glass rounded-2xl p-6 sm:p-8 shadow-2xl">
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                        <h2 className="text-xl sm:text-2xl font-semibold text-white">
+                            Discover Your Career Path
+                        </h2>
+                        {hasExistingAnalysis && (
+                            <Link
+                                to="/dashboard"
+                                className="inline-flex items-center gap-1.5 text-xs sm:text-sm px-3.5 py-1.5 rounded-full bg-dark-card border border-neon-cyan/40 text-neon-cyan hover:border-neon-cyan transition-colors"
+                            >
+                                <span>Resume last analysis</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                        )}
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        {/* Job Title Input */}
+                        <div>
+                            <label htmlFor="jobTitle" className="block text-sm font-medium mb-2 text-gray-300">
+                                Target Job Title
+                            </label>
+                            <div className="relative">
+                                <Target className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <input
+                                    type="text"
+                                    id="jobTitle"
+                                    value={jobTitle}
+                                    onChange={(e) => setJobTitle(e.target.value)}
+                                    placeholder="e.g., Backend Python Engineer, Data Scientist, Full-Stack Developer"
+                                    className="w-full pl-10 pr-4 py-3 bg-dark-card border border-dark-border rounded-xl focus:outline-none focus:ring-2 focus:ring-neon-cyan text-white placeholder-gray-500 text-sm sm:text-base transition-colors"
+                                    disabled={loading}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Optional Job Description Toggle */}
+                        <div>
+                            <button
+                                type="button"
+                                onClick={() => setShowJobDescription((prev) => !prev)}
+                                className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-neon-cyan transition-colors"
+                            >
+                                {showJobDescription ? (
+                                    <ChevronUp className="w-3.5 h-3.5" />
+                                ) : (
+                                    <ChevronDown className="w-3.5 h-3.5" />
+                                )}
+                                <span>
+                                    {showJobDescription
+                                        ? 'Hide target job description'
+                                        : 'Paste a job description for tighter matching (optional)'}
+                                </span>
+                            </button>
+
+                            {showJobDescription && (
+                                <textarea
+                                    rows={4}
+                                    value={jobDescription}
+                                    onChange={(e) => setJobDescription(e.target.value)}
+                                    placeholder="Paste requirements or responsibilities from a job posting..."
+                                    className="mt-2 w-full px-4 py-3 bg-dark-card border border-dark-border rounded-xl focus:outline-none focus:ring-2 focus:ring-neon-purple text-white placeholder-gray-500 text-sm resize-y transition-colors"
+                                    disabled={loading}
+                                />
+                            )}
+                        </div>
+
+                        {/* Drag & Drop Resume Upload */}
+                        <div>
+                            <label htmlFor="resume" className="block text-sm font-medium mb-2 text-gray-300">
+                                Upload Resume (PDF)
+                            </label>
+                            <div
+                                onDragOver={handleDragOver}
+                                onDragLeave={handleDragLeave}
+                                onDrop={handleDrop}
+                                className={`relative rounded-xl border-2 border-dashed transition-colors ${
+                                    isDragging
+                                        ? 'border-neon-cyan bg-neon-cyan/10'
+                                        : resume
+                                            ? 'border-neon-cyan/70 bg-dark-card/90'
+                                            : 'border-dark-border bg-dark-card/70 hover:border-neon-purple/70'
+                                }`}
+                            >
+                                <input
+                                    type="file"
+                                    id="resume"
+                                    accept=".pdf,application/pdf"
+                                    onChange={handleFileChange}
+                                    className="hidden"
+                                    disabled={loading}
+                                />
+
+                                {resume ? (
+                                    <div className="flex items-center justify-between px-4 py-4 gap-3">
+                                        <label
+                                            htmlFor="resume"
+                                            className="flex items-center gap-3 cursor-pointer min-w-0 flex-1"
+                                        >
+                                            <div className="w-10 h-10 rounded-lg bg-neon-cyan/15 border border-neon-cyan/30 flex items-center justify-center flex-shrink-0">
+                                                <FileText className="w-5 h-5 text-neon-cyan" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-medium text-white truncate">
+                                                    {resume.name}
+                                                </p>
+                                                <p className="text-xs text-neon-cyan">
+                                                    Ready • {formatFileSize(resume.size)} (click to replace)
+                                                </p>
+                                            </div>
+                                        </label>
+                                        <button
+                                            type="button"
+                                            onClick={() => setResume(null)}
+                                            disabled={loading}
+                                            aria-label="Remove uploaded PDF"
+                                            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+                                        >
+                                            <X className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <label
+                                        htmlFor="resume"
+                                        className="flex flex-col items-center justify-center py-7 px-4 text-center cursor-pointer"
+                                    >
+                                        <div className="w-11 h-11 rounded-full bg-dark-bg border border-dark-border flex items-center justify-center mb-2.5">
+                                            <Upload className="w-5 h-5 text-neon-cyan" />
+                                        </div>
+                                        <p className="text-sm font-medium text-gray-200">
+                                            Drop your PDF resume here, or{' '}
+                                            <span className="text-neon-cyan underline underline-offset-2">browse</span>
+                                        </p>
+                                        <p className="text-xs text-gray-500 mt-1">PDF format supported</p>
+                                    </label>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Error Message */}
+                        {error && (
+                            <div className="flex items-start gap-2.5 bg-red-950/50 border border-red-500/60 text-red-200 px-4 py-3 rounded-xl text-sm">
+                                <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+                                <span>{error}</span>
+                            </div>
+                        )}
+
+                        {/* Staged Progress Stepper during Loading */}
+                        {loading && (
+                            <div className="bg-dark-card/90 border border-neon-cyan/30 rounded-xl p-4 space-y-2.5">
+                                <div className="flex items-center justify-between text-xs text-gray-400 mb-1">
+                                    <span className="font-medium text-neon-cyan">Analyzing with Gemini AI...</span>
+                                    <span>{elapsedSeconds}s elapsed</span>
+                                </div>
+                                {ANALYSIS_STEPS.map((label, idx) => {
+                                    const isDone = idx < loadingStep
+                                    const isCurrent = idx === loadingStep
+                                    return (
+                                        <div key={label} className="flex items-center gap-2.5 text-xs sm:text-sm">
+                                            {isDone ? (
+                                                <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                                            ) : isCurrent ? (
+                                                <span className="w-4 h-4 rounded-full border-2 border-neon-cyan border-t-transparent animate-spin flex-shrink-0" />
+                                            ) : (
+                                                <span className="w-4 h-4 rounded-full border border-dark-border flex-shrink-0" />
+                                            )}
+                                            <span
+                                                className={
+                                                    isDone
+                                                        ? 'text-gray-300'
+                                                        : isCurrent
+                                                            ? 'text-white font-medium'
+                                                            : 'text-gray-500'
+                                                }
+                                            >
+                                                {label}
+                                            </span>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        )}
+
+                        {/* Submit Button */}
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className={`w-full py-3.5 px-6 rounded-xl font-semibold text-base flex items-center justify-center gap-2 ${
+                                loading
+                                    ? 'bg-gray-700 cursor-not-allowed text-gray-300'
+                                    : 'bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink hover:opacity-95 text-white shadow-lg neon-glow-purple'
+                            } transition-all duration-200`}
+                        >
+                            {loading ? (
+                                <span>Processing Career Analysis...</span>
+                            ) : (
+                                <>
+                                    <span>Analyze My Career Path</span>
+                                    <ArrowRight className="w-4 h-4" />
+                                </>
+                            )}
+                        </button>
+                    </form>
+
+                    {/* 1-Click Demo Presets */}
+                    <div className="mt-7 pt-6 border-t border-dark-border">
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                            <span className="text-xs font-medium uppercase tracking-wider text-gray-400">
+                                Instant Demo Presets (No PDF Required)
+                            </span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            {SAMPLE_PRESETS.map((preset) => (
+                                <button
+                                    key={preset.id}
+                                    type="button"
+                                    disabled={loading}
+                                    onClick={() => handleLoadPreset(preset)}
+                                    className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-dark-card border border-dark-border text-gray-200 hover:border-neon-cyan hover:text-neon-cyan transition-colors"
+                                >
+                                    <Play className="w-3 h-3 text-neon-cyan" />
+                                    <span>{preset.label}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Feature Highlights */}
+                    <div className="mt-6 pt-5 border-t border-dark-border grid grid-cols-3 gap-3 text-center">
+                        <div className="flex flex-col items-center gap-1">
+                            <Zap className="w-4 h-4 text-neon-cyan" />
+                            <span className="text-xs text-gray-400">Structured Gap Audit</span>
+                        </div>
+                        <div className="flex flex-col items-center gap-1">
+                            <Compass className="w-4 h-4 text-neon-purple" />
+                            <span className="text-xs text-gray-400">Interactive Roadmap</span>
+                        </div>
+                        <div className="flex flex-col items-center gap-1">
+                            <Sparkles className="w-4 h-4 text-neon-pink" />
+                            <span className="text-xs text-gray-400">AI Advisor &amp; Mock Prep</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
