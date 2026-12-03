@@ -190,7 +190,7 @@ export default function LandingPage({
                 <div className="text-center mb-8">
                     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dark-card/90 border border-brand-emerald/35 text-xs font-medium text-emerald-300 mb-4">
                         <Trophy className="w-3.5 h-3.5 text-brand-amber" />
-                        <span>Gamified Career Intelligence • Team Anonyte &amp; BrainByte</span>
+                        <span>Gamified Career Intelligence • Team Anonyte </span>
                     </div>
                     <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight mb-3 bg-gradient-to-r from-emerald-400 via-sky-400 to-amber-400 bg-clip-text text-transparent">
                         Pathwise AI
