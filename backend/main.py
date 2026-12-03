@@ -26,10 +26,14 @@ app = FastAPI(
 )
 
 # CORS Configuration
-allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "*").strip()
+allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "*").strip().strip("\"'")
 allowed_origins = (
-    [origin.strip() for origin in allowed_origins_env.split(",") if origin.strip()]
-    if allowed_origins_env != "*"
+    [
+        origin.strip().strip("\"'").rstrip("/")
+        for origin in allowed_origins_env.split(",")
+        if origin.strip().strip("\"'").rstrip("/")
+    ]
+    if allowed_origins_env and allowed_origins_env != "*"
     else ["*"]
 )
 
