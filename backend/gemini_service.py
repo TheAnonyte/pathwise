@@ -120,9 +120,16 @@ class GeminiService:
                 print(f"Attempting to use model: {model_name}")
                 model = genai.GenerativeModel(model_name)
                 if generation_config:
-                    response = model.generate_content(prompt, generation_config=generation_config)
+                    response = model.generate_content(
+                        prompt,
+                        generation_config=generation_config,
+                        request_options={"timeout": 25},
+                    )
                 else:
-                    response = model.generate_content(prompt)
+                    response = model.generate_content(
+                        prompt,
+                        request_options={"timeout": 25},
+                    )
                 return response.text
             except Exception as e:
                 print(f"Model {model_name} failed: {str(e)}")

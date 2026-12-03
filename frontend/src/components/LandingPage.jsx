@@ -51,6 +51,11 @@ export default function LandingPage({
     const [error, setError] = useState('')
 
     useEffect(() => {
+        // Silently wake up Render free-tier backend while user prepares their resume
+        axios.get(apiUrl('/'), { timeout: 90000 }).catch(() => {})
+    }, [])
+
+    useEffect(() => {
         if (!loading) {
             setLoadingStep(0)
             setElapsedSeconds(0)
@@ -141,7 +146,7 @@ export default function LandingPage({
                 headers: {
                     'Content-Type': 'multipart/form-data',
                 },
-                timeout: 60000,
+                timeout: 120000,
             })
 
             if (response.data.success) {
@@ -154,7 +159,7 @@ export default function LandingPage({
             }
         } catch (err) {
             if (err.code === 'ECONNABORTED') {
-                setError('Request timed out. Please try again.')
+                setError('Request timed out. The server may have been waking up from sleep — please try again.')
             } else if (err.response) {
                 setError(err.response.data.detail || 'Server error. Please try again.')
             } else if (err.request) {
