@@ -3,7 +3,12 @@ import axios from 'axios'
 import { AlertCircle, ArrowRight, Check, Copy, FileEdit, Loader2, Sparkles } from 'lucide-react'
 import { apiUrl } from '../config/api'
 
-export default function ResumeRewriterTab({ resumeText, targetJobTitle, missingSkills }) {
+export default function ResumeRewriterTab({
+    resumeText,
+    targetJobTitle,
+    missingSkills,
+    onRewriteComplete,
+}) {
     const [customBullets, setCustomBullets] = useState('')
     const [result, setResult] = useState(null)
     const [loading, setLoading] = useState(false)
@@ -21,6 +26,7 @@ export default function ResumeRewriterTab({ resumeText, targetJobTitle, missingS
                 custom_bullets: customBullets.trim() || null,
             })
             setResult(response.data.data)
+            onRewriteComplete?.()
         } catch (err) {
             setError(err.response?.data?.detail || 'Failed to rewrite resume bullets. Ensure the backend is running.')
         } finally {
@@ -43,9 +49,9 @@ export default function ResumeRewriterTab({ resumeText, targetJobTitle, missingS
             <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-dark-border">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h2 className="text-xl font-semibold text-white">AI ATS Resume Bullet Rewriter</h2>
-                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-neon-cyan/15 border border-neon-cyan/40 text-neon-cyan font-medium">
-                            Before → After Studio
+                        <h2 className="text-xl font-semibold text-white">ATS Resume Forge</h2>
+                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-medium">
+                            +50 XP • Before → After
                         </span>
                     </div>
                     <p className="text-sm text-gray-400 mt-1">
@@ -58,7 +64,7 @@ export default function ResumeRewriterTab({ resumeText, targetJobTitle, missingS
                     type="button"
                     onClick={handleRewrite}
                     disabled={loading}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-neon-cyan to-neon-purple text-white text-sm font-semibold hover:opacity-95 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 text-slate-950 text-sm font-bold hover:opacity-95 disabled:opacity-50"
                 >
                     {loading ? (
                         <>
@@ -196,7 +202,7 @@ export default function ResumeRewriterTab({ resumeText, targetJobTitle, missingS
                                         {(item.added_keywords || []).map((kw, kIdx) => (
                                             <span
                                                 key={kIdx}
-                                                className="px-2 py-0.5 rounded bg-neon-purple/20 text-purple-200 border border-neon-purple/30"
+                                                className="px-2 py-0.5 rounded bg-sky-500/15 text-sky-200 border border-sky-500/35"
                                             >
                                                 +{kw}
                                             </span>

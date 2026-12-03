@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { apiUrl } from '../config/api'
 
-export default function MockInterviewTab({ resumeText, targetJobTitle }) {
+export default function MockInterviewTab({ resumeText, targetJobTitle, onAnswerGraded }) {
     const [difficulty, setDifficulty] = useState('medium')
     const [questions, setQuestions] = useState([])
     const [currentIdx, setCurrentIdx] = useState(0)
@@ -130,6 +130,7 @@ export default function MockInterviewTab({ resumeText, targetJobTitle }) {
             const evaluation = response.data.evaluation
             setCurrentEval(evaluation)
             setEvaluations((prev) => [...prev, { question, answer: answer.trim(), evaluation }])
+            onAnswerGraded?.(evaluation.overall_score || 0)
         } catch (err) {
             setError(err.response?.data?.detail || 'Failed to evaluate answer. Please try again.')
         } finally {
@@ -169,9 +170,9 @@ export default function MockInterviewTab({ resumeText, targetJobTitle }) {
             <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-dark-border">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h2 className="text-xl font-semibold text-white">Graded Mock Interview Studio</h2>
-                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-neon-purple/20 border border-neon-purple/40 text-purple-200 font-medium">
-                            AI Rubric + Voice
+                        <h2 className="text-xl font-semibold text-white">Interview Arena</h2>
+                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 font-medium">
+                            +40–60 XP / Answer
                         </span>
                     </div>
                     <p className="text-sm text-gray-400 mt-1">
@@ -250,7 +251,7 @@ export default function MockInterviewTab({ resumeText, targetJobTitle }) {
                         type="button"
                         onClick={startInterview}
                         disabled={loading}
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-neon-cyan to-neon-purple text-white font-semibold hover:opacity-95 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 text-slate-950 font-bold hover:opacity-95 disabled:opacity-50"
                     >
                         {loading ? (
                             <>
@@ -328,7 +329,7 @@ export default function MockInterviewTab({ resumeText, targetJobTitle }) {
                                 <button
                                     type="submit"
                                     disabled={evaluating || !answer.trim()}
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-neon-cyan to-neon-purple text-white text-sm font-semibold disabled:opacity-50"
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 text-slate-950 text-sm font-bold disabled:opacity-50"
                                 >
                                     {evaluating ? (
                                         <>
@@ -345,20 +346,20 @@ export default function MockInterviewTab({ resumeText, targetJobTitle }) {
                         <div className="space-y-4 bg-dark-card/90 border border-dark-border rounded-xl p-5">
                             <div className="grid grid-cols-3 gap-3">
                                 <div className="p-3 rounded-lg bg-dark-bg border border-dark-border text-center">
-                                    <div className="text-xs text-gray-400">Overall</div>
-                                    <div className="text-2xl font-bold text-neon-cyan">
+                                    <div className="text-xs text-slate-400">Overall</div>
+                                    <div className="text-2xl font-bold text-emerald-400">
                                         {currentEval.overall_score}/10
                                     </div>
                                 </div>
                                 <div className="p-3 rounded-lg bg-dark-bg border border-dark-border text-center">
-                                    <div className="text-xs text-gray-400">Technical</div>
-                                    <div className="text-2xl font-bold text-purple-300">
+                                    <div className="text-xs text-slate-400">Technical</div>
+                                    <div className="text-2xl font-bold text-sky-300">
                                         {currentEval.technical_accuracy}/10
                                     </div>
                                 </div>
                                 <div className="p-3 rounded-lg bg-dark-bg border border-dark-border text-center">
-                                    <div className="text-xs text-gray-400">Clarity</div>
-                                    <div className="text-2xl font-bold text-pink-300">
+                                    <div className="text-xs text-slate-400">Clarity</div>
+                                    <div className="text-2xl font-bold text-amber-300">
                                         {currentEval.clarity_structure}/10
                                     </div>
                                 </div>

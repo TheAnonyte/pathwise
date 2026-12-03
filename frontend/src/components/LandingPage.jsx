@@ -9,12 +9,14 @@ import {
     ChevronUp,
     Compass,
     FileText,
+    Flame,
     Play,
+    ShieldCheck,
     Sparkles,
     Target,
+    Trophy,
     Upload,
     X,
-    Zap,
 } from 'lucide-react'
 import { apiUrl } from '../config/api'
 import { SAMPLE_PRESETS } from '../data/samplePresets'
@@ -176,9 +178,9 @@ export default function LandingPage({
         <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-hidden bg-grid-pattern">
             {/* Ambient background orbs */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                <div className="absolute w-96 h-96 bg-neon-cyan opacity-10 rounded-full blur-3xl -top-48 -left-48 animate-float" />
+                <div className="absolute w-[28rem] h-[28rem] bg-brand-emerald/10 rounded-full blur-3xl -top-48 -left-48 animate-float" />
                 <div
-                    className="absolute w-96 h-96 bg-neon-purple opacity-10 rounded-full blur-3xl -bottom-48 -right-48 animate-float"
+                    className="absolute w-[28rem] h-[28rem] bg-brand-amber/10 rounded-full blur-3xl -bottom-48 -right-48 animate-float"
                     style={{ animationDelay: '1.2s' }}
                 />
             </div>
@@ -186,30 +188,35 @@ export default function LandingPage({
             <div className="max-w-2xl w-full relative z-10 py-6">
                 {/* Header */}
                 <div className="text-center mb-8">
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dark-card/90 border border-neon-cyan/30 text-xs font-medium text-neon-cyan mb-4">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>AI Career Intelligence by Team Anonyte &amp; BrainByte</span>
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dark-card/90 border border-brand-emerald/35 text-xs font-medium text-emerald-300 mb-4">
+                        <Trophy className="w-3.5 h-3.5 text-brand-amber" />
+                        <span>Gamified Career Intelligence • Team Anonyte &amp; BrainByte</span>
                     </div>
-                    <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight mb-3 bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink bg-clip-text text-transparent">
+                    <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight mb-3 bg-gradient-to-r from-emerald-400 via-sky-400 to-amber-400 bg-clip-text text-transparent">
                         Pathwise AI
                     </h1>
-                    <p className="text-base sm:text-lg text-gray-300 max-w-xl mx-auto">
-                        Upload your resume to uncover skill gaps, benchmark job readiness, and get a step-by-step learning roadmap.
+                    <p className="text-base sm:text-lg text-slate-300 max-w-xl mx-auto">
+                        Turn your resume into an interactive Career Quest — uncover skill gaps, earn XP across learning stages, and level up your interview readiness.
                     </p>
                 </div>
 
                 {/* Main Form Card */}
-                <div className="glass rounded-2xl p-6 sm:p-8 shadow-2xl">
+                <div className="glass rounded-2xl p-6 sm:p-8 shadow-2xl border border-dark-border">
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                        <h2 className="text-xl sm:text-2xl font-semibold text-white">
-                            Discover Your Career Path
-                        </h2>
+                        <div>
+                            <h2 className="text-xl sm:text-2xl font-semibold text-white">
+                                Start Your Career Quest
+                            </h2>
+                            <p className="text-xs text-slate-400 mt-0.5">
+                                Earn <span className="text-amber-300 font-semibold">+100 XP</span> for your initial skill scan
+                            </p>
+                        </div>
                         {hasExistingAnalysis && (
                             <Link
                                 to="/dashboard"
-                                className="inline-flex items-center gap-1.5 text-xs sm:text-sm px-3.5 py-1.5 rounded-full bg-dark-card border border-neon-cyan/40 text-neon-cyan hover:border-neon-cyan transition-colors"
+                                className="inline-flex items-center gap-1.5 text-xs sm:text-sm px-3.5 py-1.5 rounded-full bg-dark-card border border-brand-emerald/45 text-emerald-300 hover:border-brand-emerald transition-colors"
                             >
-                                <span>Resume last analysis</span>
+                                <span>Resume active quest</span>
                                 <ArrowRight className="w-3.5 h-3.5" />
                             </Link>
                         )}
@@ -388,15 +395,15 @@ export default function LandingPage({
                             disabled={loading}
                             className={`w-full py-3.5 px-6 rounded-xl font-semibold text-base flex items-center justify-center gap-2 ${
                                 loading
-                                    ? 'bg-gray-700 cursor-not-allowed text-gray-300'
-                                    : 'bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink hover:opacity-95 text-white shadow-lg neon-glow-purple'
+                                    ? 'bg-slate-700 cursor-not-allowed text-slate-300'
+                                    : 'bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 hover:opacity-95 text-slate-950 font-bold shadow-lg neon-glow-cyan'
                             } transition-all duration-200`}
                         >
                             {loading ? (
-                                <span>Processing Career Analysis...</span>
+                                <span>Scanning Resume &amp; Generating Quests...</span>
                             ) : (
                                 <>
-                                    <span>Analyze My Career Path</span>
+                                    <span>Launch Career Scan</span>
                                     <ArrowRight className="w-4 h-4" />
                                 </>
                             )}
@@ -406,8 +413,8 @@ export default function LandingPage({
                     {/* 1-Click Demo Presets */}
                     <div className="mt-7 pt-6 border-t border-dark-border">
                         <div className="flex items-center justify-between gap-2 mb-3">
-                            <span className="text-xs font-medium uppercase tracking-wider text-gray-400">
-                                Instant Demo Presets (No PDF Required)
+                            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                                Instant Starter Quests (No PDF Required)
                             </span>
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -417,9 +424,9 @@ export default function LandingPage({
                                     type="button"
                                     disabled={loading}
                                     onClick={() => handleLoadPreset(preset)}
-                                    className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-dark-card border border-dark-border text-gray-200 hover:border-neon-cyan hover:text-neon-cyan transition-colors"
+                                    className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-dark-card border border-dark-border text-slate-200 hover:border-brand-emerald hover:text-emerald-300 transition-colors"
                                 >
-                                    <Play className="w-3 h-3 text-neon-cyan" />
+                                    <Play className="w-3 h-3 text-brand-amber" />
                                     <span>{preset.label}</span>
                                 </button>
                             ))}
@@ -429,16 +436,16 @@ export default function LandingPage({
                     {/* Feature Highlights */}
                     <div className="mt-6 pt-5 border-t border-dark-border grid grid-cols-3 gap-3 text-center">
                         <div className="flex flex-col items-center gap-1">
-                            <Zap className="w-4 h-4 text-neon-cyan" />
-                            <span className="text-xs text-gray-400">Structured Gap Audit</span>
+                            <Flame className="w-4 h-4 text-brand-amber" />
+                            <span className="text-xs text-slate-400">XP &amp; Quest Stages</span>
                         </div>
                         <div className="flex flex-col items-center gap-1">
-                            <Compass className="w-4 h-4 text-neon-purple" />
-                            <span className="text-xs text-gray-400">Interactive Roadmap</span>
+                            <ShieldCheck className="w-4 h-4 text-brand-emerald" />
+                            <span className="text-xs text-slate-400">ATS Resume Forge</span>
                         </div>
                         <div className="flex flex-col items-center gap-1">
-                            <Sparkles className="w-4 h-4 text-neon-pink" />
-                            <span className="text-xs text-gray-400">AI Advisor &amp; Mock Prep</span>
+                            <Compass className="w-4 h-4 text-brand-sky" />
+                            <span className="text-xs text-slate-400">Graded AI Arena</span>
                         </div>
                     </div>
                 </div>

@@ -2,61 +2,63 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Team ANONYTE Dark Theme */
+/* Pathwise AI — Career Quest Obsidian Theme */
 :root {
-  --neon-cyan: #00f0ff;
-  --neon-purple: #b000ff;
-  --neon-pink: #ff00aa;
-  --dark-bg: #0a0a0f;
-  --dark-card: #1a1a2e;
-  --dark-border: #2a2a3e;
+  --brand-emerald: #10b981;
+  --brand-amber: #f59e0b;
+  --brand-sky: #38bdf8;
+  --dark-bg: #070b12;
+  --dark-card: #0f1724;
+  --dark-border: #223049;
 }
 
 body {
   margin: 0;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background-color: var(--dark-bg);
-  color: #ffffff;
+  color: #f8fafc;
   overflow-x: hidden;
 }
 
 /* Glassmorphism utility */
 .glass {
-  background: rgba(20, 20, 38, 0.78);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 23, 36, 0.84);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(148, 163, 184, 0.14);
 }
 
 .glass-subtle {
-  background: rgba(26, 26, 46, 0.55);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(22, 32, 50, 0.62);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.1);
 }
 
-/* Subtle cyber grid background */
+/* Subtle tactical grid + radial aura */
 .bg-grid-pattern {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
+    radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08), transparent 38%),
+    radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.07), transparent 36%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
 }
 
-/* Neon glow effects */
+/* Brand glow effects */
 .neon-glow-cyan {
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35), 0 0 28px rgba(0, 240, 255, 0.15);
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.28), 0 0 32px rgba(16, 185, 129, 0.12);
 }
 
 .neon-glow-purple {
-  box-shadow: 0 0 12px rgba(176, 0, 255, 0.35), 0 0 28px rgba(176, 0, 255, 0.15);
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.24), 0 0 32px rgba(16, 185, 129, 0.14);
 }
 
 .neon-glow-pink {
-  box-shadow: 0 0 12px rgba(255, 0, 170, 0.35), 0 0 28px rgba(255, 0, 170, 0.15);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.28), 0 0 32px rgba(56, 189, 248, 0.12);
 }
 
 /* Gradient backgrounds */
 .gradient-neon {
-  background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-purple) 50%, var(--neon-pink) 100%);
+  background: linear-gradient(135deg, var(--brand-emerald) 0%, var(--brand-sky) 50%, var(--brand-amber) 100%);
 }
 
 /* Custom scrollbar */
@@ -69,17 +71,17 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--neon-cyan);
+  background: #223049;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--neon-purple);
+  background: var(--brand-emerald);
 }
 
 /* Button hover effects */
 button:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 button:active {

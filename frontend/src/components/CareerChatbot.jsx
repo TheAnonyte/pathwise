@@ -181,7 +181,7 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
     return (
         <div className="fixed bottom-24 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[400px] h-[75vh] max-h-[620px] glass rounded-2xl shadow-2xl flex flex-col z-50 overflow-hidden border border-neon-cyan/30">
             {/* Header */}
-            <div className="bg-gradient-to-r from-neon-cyan/90 via-neon-purple/90 to-neon-pink/90 p-3.5 flex items-center justify-between gap-2">
+            <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-amber-500 p-3.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-8 h-8 rounded-lg bg-black/25 flex items-center justify-center flex-shrink-0">
                         <Bot className="w-4 h-4 text-white" />
@@ -242,8 +242,8 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
                             <div
                                 className={`max-w-[82%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed ${
                                     isUser
-                                        ? 'bg-gradient-to-r from-neon-cyan to-neon-purple text-white rounded-br-sm'
-                                        : 'bg-dark-card border border-dark-border text-gray-200 rounded-bl-sm'
+                                        ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-medium rounded-br-sm'
+                                        : 'bg-dark-card border border-dark-border text-slate-200 rounded-bl-sm'
                                 }`}
                             >
                                 {isUser ? (
@@ -347,7 +347,7 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
                         onClick={() => sendQuestion(input)}
                         disabled={loading || !input.trim()}
                         aria-label="Send message"
-                        className="px-3.5 py-2 bg-gradient-to-r from-neon-cyan to-neon-purple rounded-xl text-white font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center"
+                        className="px-3.5 py-2 bg-gradient-to-r from-emerald-500 to-amber-500 rounded-xl text-slate-950 font-bold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center"
                     >
                         <Send className="w-4 h-4" />
                     </button>

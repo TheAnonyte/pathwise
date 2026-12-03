@@ -11,7 +11,7 @@ const SUGGESTED_ROLES = [
     'DevOps / SRE Engineer',
 ]
 
-export default function RolePivotTab({ resumeText, targetJobTitle }) {
+export default function RolePivotTab({ resumeText, targetJobTitle, onCompareComplete }) {
     const [roles, setRoles] = useState(() => {
         const defaults = [targetJobTitle || 'Backend Engineer']
         for (const r of SUGGESTED_ROLES) {
@@ -52,6 +52,7 @@ export default function RolePivotTab({ resumeText, targetJobTitle }) {
                 roles,
             })
             setComparisons(response.data.data?.comparisons || [])
+            onCompareComplete?.()
         } catch (err) {
             setError(err.response?.data?.detail || 'Failed to compare roles. Please ensure the backend is running.')
         } finally {
@@ -68,9 +69,9 @@ export default function RolePivotTab({ resumeText, targetJobTitle }) {
             <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-dark-border">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h2 className="text-xl font-semibold text-white">Multi-Role Career Pivot Simulator</h2>
-                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-neon-pink/20 border border-neon-pink/40 text-pink-200 font-medium">
-                            Compare up to 3 paths
+                        <h2 className="text-xl font-semibold text-white">Career Multiverse Pivot</h2>
+                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-200 font-medium">
+                            +35 XP • Compare 3 Paths
                         </span>
                     </div>
                     <p className="text-sm text-gray-400 mt-1">
@@ -82,7 +83,7 @@ export default function RolePivotTab({ resumeText, targetJobTitle }) {
                     type="button"
                     onClick={handleCompare}
                     disabled={loading || roles.length < 2}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-neon-cyan to-neon-purple text-white text-sm font-semibold disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 text-slate-950 text-sm font-bold disabled:opacity-50"
                 >
                     {loading ? (
                         <>

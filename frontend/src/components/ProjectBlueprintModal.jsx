@@ -3,7 +3,12 @@ import axios from 'axios'
 import { AlertCircle, Check, Copy, FolderTree, Layers, Loader2, X } from 'lucide-react'
 import { apiUrl } from '../config/api'
 
-export default function ProjectBlueprintModal({ project, targetJobTitle, onClose }) {
+export default function ProjectBlueprintModal({
+    project,
+    targetJobTitle,
+    onBlueprintLoaded,
+    onClose,
+}) {
     const [blueprint, setBlueprint] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -25,6 +30,7 @@ export default function ProjectBlueprintModal({ project, targetJobTitle, onClose
                 })
                 if (!cancelled) {
                     setBlueprint(response.data.blueprint)
+                    onBlueprintLoaded?.()
                 }
             } catch (err) {
                 if (!cancelled) {
