@@ -45,6 +45,12 @@ export const BADGE_DEFINITIONS = [
         description: 'Generated a 1-click project architecture',
         xpHint: '+35 XP',
     },
+    {
+        id: 'cv_architect',
+        name: 'CV Architect',
+        description: 'Built & audited an ATS-approved resume',
+        xpHint: '+60 XP',
+    },
 ]
 
 export function loadQuestStats(roleKey) {
@@ -76,6 +82,7 @@ function defaultRoleStats() {
         atsRewritesRun: false,
         blueprintsGenerated: 0,
         rolePivotsRun: false,
+        cvBuilt: false,
     }
 }
 
@@ -106,8 +113,9 @@ export function computeGamification({ roadmap, completedTopics, stats, baselineS
     const atsXp = stats.atsRewritesRun ? 50 : 0
     const blueprintXp = Math.min(3, stats.blueprintsGenerated || 0) * 35
     const pivotXp = stats.rolePivotsRun ? 35 : 0
+    const cvBuilderXp = stats.cvBuilt ? 60 : 0
 
-    const totalXp = scanXp + milestoneXp + weekBonusXp + interviewXp + atsXp + blueprintXp + pivotXp
+    const totalXp = scanXp + milestoneXp + weekBonusXp + interviewXp + atsXp + blueprintXp + pivotXp + cvBuilderXp
 
     let currentRank = RANKS[0]
     for (const rank of RANKS) {
@@ -128,6 +136,7 @@ export function computeGamification({ roadmap, completedTopics, stats, baselineS
     if (stats.atsRewritesRun) unlockedBadges.add('ats_tactician')
     if (stats.highScoreInterview) unlockedBadges.add('arena_ace')
     if ((stats.blueprintsGenerated || 0) >= 1) unlockedBadges.add('blueprint_master')
+    if (stats.cvBuilt) unlockedBadges.add('cv_architect')
 
     // Projected Readiness: baseline match score + simulated boost as quests are cleared
     const questRatio = totalMilestones > 0 ? completedMilestones / totalMilestones : 0

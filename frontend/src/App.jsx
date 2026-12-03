@@ -63,6 +63,9 @@ function App() {
                                     analysisData={analysisData}
                                     resumeText={resumeText}
                                     targetJobTitle={targetJobTitle}
+                                    setAnalysisData={setAnalysisData}
+                                    setResumeText={setResumeText}
+                                    setTargetJobTitle={setTargetJobTitle}
                                 />
                             ) : (
                                 <Navigate to="/" replace />

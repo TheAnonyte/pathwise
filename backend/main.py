@@ -7,7 +7,7 @@ from fastapi import FastAPI, File, UploadFile, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 import os
 from dotenv import load_dotenv
 import time
@@ -90,6 +90,25 @@ class ProjectBlueprintRequest(BaseModel):
 class RoleCompareRequest(BaseModel):
     resume_text: str
     roles: List[str]
+
+
+class AnalyzeResumeTextRequest(BaseModel):
+    resume_text: str
+    target_job_title: str
+    include_resources: bool = True
+    include_projects: bool = True
+    job_description: Optional[str] = None
+
+
+class CVAskDetailsRequest(BaseModel):
+    target_job_title: str
+    profile_data: Dict[str, Any]
+
+
+class CVGenerateRequest(BaseModel):
+    target_job_title: str
+    profile_data: Dict[str, Any]
+    ai_answers: Optional[List[Dict[str, str]]] = None
 
 
 # Health check endpoint
@@ -279,6 +298,70 @@ async def compare_roles(request: RoleCompareRequest):
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+
+
+@app.post("/api/analyze-resume-text")
+async def analyze_resume_text(request: AnalyzeResumeTextRequest):
+    """Analyze plain-text resume directly (used after generating a CV in the ATS Builder)."""
+    start_time = time.time()
+    if not request.resume_text.strip():
+        raise HTTPException(status_code=400, detail="Resume text cannot be empty")
+    try:
+        analysis = gemini_service.analyze_resume(
+            resume_text=request.resume_text,
+            target_job_title=request.target_job_title,
+            include_resources=request.include_resources,
+            include_projects=request.include_projects,
+            job_description=request.job_description,
+        )
+        processing_time = time.time() - start_time
+        return {
+            "success": True,
+            "data": analysis.model_dump(),
+            "resume_text": request.resume_text,
+            "metadata": {
+                "processing_time_seconds": round(processing_time, 2),
+                "target_job_title": request.target_job_title,
+                "resume_filename": "ai-generated-ats-cv.txt",
+            },
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+
+
+@app.post("/api/cv-builder/ask-details")
+async def cv_builder_ask_details(request: CVAskDetailsRequest):
+    """Inspect partial user details and ask AI follow-up questions for a stronger ATS CV."""
+    try:
+        result = gemini_service.ask_cv_details(
+            target_job_title=request.target_job_title,
+            profile_data=request.profile_data,
+        )
+        return {"success": True, "data": result.model_dump()}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+
+
+@app.post("/api/cv-builder/generate")
+async def cv_builder_generate(request: CVGenerateRequest):
+    """Audit user details and generate an ATS-approved resume."""
+    try:
+        result = gemini_service.build_and_check_ats_cv(
+            target_job_title=request.target_job_title,
+            profile_data=request.profile_data,
+            ai_answers=request.ai_answers,
+        )
+        return {"success": True, "cv": result.model_dump()}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(

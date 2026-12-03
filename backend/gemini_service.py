@@ -88,6 +88,62 @@ class RoleComparisonResponse(BaseModel):
     comparisons: List[RoleComparisonItem]
 
 
+class CVFollowUpQuestion(BaseModel):
+    id: str
+    section: str
+    question: str
+    placeholder: str
+    why_needed: str
+
+
+class CVAskDetailsResponse(BaseModel):
+    completion_estimate: int = Field(..., ge=0, le=100)
+    missing_areas: List[str]
+    questions: List[CVFollowUpQuestion]
+
+
+class CVQualityCheck(BaseModel):
+    category: str
+    status: str  # "pass" or "warn"
+    feedback: str
+
+
+class CVExperienceEntry(BaseModel):
+    role: str
+    company: str
+    duration: str
+    bullets: List[str]
+
+
+class CVProjectEntry(BaseModel):
+    name: str
+    tech_stack: str
+    bullets: List[str]
+
+
+class CVEducationEntry(BaseModel):
+    degree: str
+    institution: str
+    year: str
+    details: Optional[str] = None
+
+
+class GeneratedATSResume(BaseModel):
+    full_name: str
+    headline: str
+    contact_line: str
+    professional_summary: str
+    skills_grouped: List[str]
+    experience: List[CVExperienceEntry] = Field(default_factory=list)
+    projects: List[CVProjectEntry] = Field(default_factory=list)
+    education: List[CVEducationEntry] = Field(default_factory=list)
+    certifications: List[str] = Field(default_factory=list)
+    ats_score: int = Field(..., ge=0, le=100)
+    quality_checks: List[CVQualityCheck]
+    improvement_tips: List[str]
+    plain_text_resume: str
+
+
 class GeminiService:
     """Handles all Gemini AI interactions for career analysis"""
     
@@ -514,3 +570,116 @@ Evaluate each role objectively based on the candidate's current resume. Return O
             return RoleComparisonResponse(**data)
         except Exception as e:
             raise ValueError(f"Failed to compare target roles: {str(e)}")
+
+    def ask_cv_details(
+        self,
+        target_job_title: str,
+        profile_data: dict,
+    ) -> CVAskDetailsResponse:
+        """Analyze partial candidate info and ask targeted follow-up questions to build an ATS resume."""
+        profile_json = json.dumps(profile_data, indent=2)
+        prompt = f"""
+You are an expert ATS resume coach interviewing a candidate who wants an ATS-approved resume for: {target_job_title}.
+
+**Information Provided So Far:**
+{profile_json}
+
+**Task:**
+1. Estimate how complete their details are (0-100) for building a strong ATS resume.
+2. List missing or weak areas (e.g., "Quantified metrics in experience", "Missing contact links", "Project impact").
+3. Ask 3 to 5 concise, high-value follow-up questions to gather missing details (metrics, tools, project outcomes, or certifications).
+
+Return ONLY valid JSON:
+{{
+  "completion_estimate": 55,
+  "missing_areas": ["Quantified results", "GitHub/LinkedIn URL"],
+  "questions": [
+    {{
+      "id": "q1",
+      "section": "experience",
+      "question": "What measurable impact did your main project or job achieve (e.g., speed improvement, users served, hours saved)?",
+      "placeholder": "e.g., Reduced report generation time from 4 hours to 10 minutes for 12 teammates",
+      "why_needed": "ATS and recruiters prioritize quantified achievements over generic duties."
+    }}
+  ]
+}}
+"""
+        try:
+            response_text = self._generate_with_fallback(prompt, json_mode=True)
+            data = self._parse_json_response(response_text)
+            return CVAskDetailsResponse(**data)
+        except Exception as e:
+            raise ValueError(f"Failed to generate follow-up questions: {str(e)}")
+
+    def build_and_check_ats_cv(
+        self,
+        target_job_title: str,
+        profile_data: dict,
+        ai_answers: Optional[List[dict]] = None,
+    ) -> GeneratedATSResume:
+        """Check candidate details for gaps/issues and generate a clean ATS-approved resume."""
+        profile_json = json.dumps(profile_data, indent=2)
+        answers_json = json.dumps(ai_answers or [], indent=2)
+        prompt = f"""
+You are a senior technical recruiter and ATS (Applicant Tracking System) auditor creating an ATS-approved resume for: {target_job_title}.
+
+**Candidate Raw Details:**
+{profile_json}
+
+**Follow-up Q&A Answers:**
+{answers_json}
+
+**Strict Rules:**
+- NEVER invent fake companies, degrees, or technologies the candidate did not mention.
+- Use strong action verbs, clean single-column ATS formatting, and clear grouped skills (e.g., "Languages: Python, SQL").
+- Perform an honest ATS quality check on the submitted details:
+  - Check Contact Info, Target Role Alignment, Action Verbs & Metrics, Skills Keyword Density, and Completeness.
+  - Mark each check "pass" or "warn" with clear feedback.
+- Provide `plain_text_resume`: the complete, cleanly formatted plain-text resume ready for ATS parsing.
+
+Return ONLY valid JSON matching this schema:
+{{
+  "full_name": "Candidate Name",
+  "headline": "Target Role | Core Strengths",
+  "contact_line": "email • phone • location • linkedin/github",
+  "professional_summary": "2-3 sentence ATS-aligned summary.",
+  "skills_grouped": ["Languages: Python, JavaScript", "Frameworks: FastAPI, React"],
+  "experience": [
+    {{
+      "role": "Software Developer",
+      "company": "Company Name",
+      "duration": "2024 - Present",
+      "bullets": ["Action-verb bullet with impact..."]
+    }}
+  ],
+  "projects": [
+    {{
+      "name": "Project Name",
+      "tech_stack": "Python, FastAPI, PostgreSQL",
+      "bullets": ["Built ... achieving ..."]
+    }}
+  ],
+  "education": [
+    {{
+      "degree": "B.Tech in Computer Science",
+      "institution": "University Name",
+      "year": "2025",
+      "details": "GPA or coursework if provided"
+    }}
+  ],
+  "certifications": ["Certification if provided"],
+  "ats_score": 84,
+  "quality_checks": [
+    {{"category": "Contact Info", "status": "pass", "feedback": "Email and profile links present."}},
+    {{"category": "Quantified Impact", "status": "warn", "feedback": "Add specific percentages or latency numbers to bullet 2."}}
+  ],
+  "improvement_tips": ["Tip 1", "Tip 2"],
+  "plain_text_resume": "NAME\\nHeadline\\n..."
+}}
+"""
+        try:
+            response_text = self._generate_with_fallback(prompt, json_mode=True)
+            data = self._parse_json_response(response_text)
+            return GeneratedATSResume(**data)
+        except Exception as e:
+            raise ValueError(f"Failed to build ATS resume: {str(e)}")

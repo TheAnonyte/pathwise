@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import axios from 'axios'
 import {
     AlertTriangle,
     ArrowLeft,
@@ -14,6 +15,7 @@ import {
     Crown,
     Download,
     ExternalLink,
+    FileCheck2,
     FileEdit,
     Flame,
     FolderGit2,
@@ -30,6 +32,8 @@ import {
     Trophy,
     Zap,
 } from 'lucide-react'
+import { apiUrl } from '../config/api'
+import ATSResumeBuilder from './ATSResumeBuilder'
 import CareerChatbot from './CareerChatbot'
 import MockInterviewTab from './MockInterviewTab'
 import ProjectBlueprintModal from './ProjectBlueprintModal'
@@ -79,7 +83,14 @@ function loadCompletedTopics(roleKey) {
     }
 }
 
-export default function Dashboard({ analysisData, resumeText, targetJobTitle }) {
+export default function Dashboard({
+    analysisData,
+    resumeText,
+    targetJobTitle,
+    setAnalysisData,
+    setResumeText,
+    setTargetJobTitle,
+}) {
     const [chatOpen, setChatOpen] = useState(false)
     const [activeTab, setActiveTab] = useState('overview')
     const [gapFilter, setGapFilter] = useState('All')
@@ -227,6 +238,32 @@ export default function Dashboard({ analysisData, resumeText, targetJobTitle }) 
         if (firstTime) showXpNotification('Career Multiverse Explored', '+35 XP')
     }
 
+    const handleCvBuilt = () => {
+        const firstTime = !questStats.cvBuilt
+        setQuestStats((prev) => ({ ...prev, cvBuilt: true }))
+        if (firstTime) showXpNotification('CV Architect Unlocked!', '+60 XP')
+    }
+
+    const handleAnalyzeBuiltCv = async (plainText, builtJobTitle) => {
+        const response = await axios.post(
+            apiUrl('/api/analyze-resume-text'),
+            {
+                resume_text: plainText,
+                target_job_title: builtJobTitle,
+                include_resources: true,
+                include_projects: true,
+            },
+            { timeout: 120000 }
+        )
+        if (response.data.success) {
+            setAnalysisData?.(response.data.data)
+            setTargetJobTitle?.(builtJobTitle)
+            setResumeText?.(response.data.resume_text || plainText)
+            setActiveTab('overview')
+            showXpNotification('Dashboard Updated with New ATS CV', '+60 XP')
+        }
+    }
+
     const handleCopyProjectBrief = async (project, idx) => {
         const brief = [
             `# ${project.title}`,
@@ -307,6 +344,7 @@ export default function Dashboard({ analysisData, resumeText, targetJobTitle }) 
             : []),
         { id: 'interview', label: 'Arena', icon: Mic },
         { id: 'rewriter', label: 'ATS Forge', icon: FileEdit },
+        { id: 'cv-builder', label: 'CV Builder', icon: FileCheck2 },
         { id: 'pivot', label: 'Role Pivot', icon: Compass },
     ]
 
@@ -1031,6 +1069,16 @@ export default function Dashboard({ analysisData, resumeText, targetJobTitle }) 
                         resumeText={resumeText}
                         targetJobTitle={targetJobTitle}
                         onCompareComplete={handleRolePivotRun}
+                    />
+                )}
+
+                {/* TAB 7: ATS CV BUILDER */}
+                {activeTab === 'cv-builder' && (
+                    <ATSResumeBuilder
+                        initialJobTitle={targetJobTitle}
+                        initialResumeText={resumeText}
+                        onCvGenerated={handleCvBuilt}
+                        onAnalyzeGeneratedCV={setAnalysisData ? handleAnalyzeBuiltCv : undefined}
                     />
                 )}
             </main>

@@ -8,6 +8,7 @@ import {
     ChevronDown,
     ChevronUp,
     Compass,
+    FileCheck2,
     FileText,
     Flame,
     Play,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react'
 import { apiUrl } from '../config/api'
 import { SAMPLE_PRESETS } from '../data/samplePresets'
+import ATSResumeBuilder from './ATSResumeBuilder'
 
 const ANALYSIS_STEPS = [
     'Extracting text & structure from PDF',
@@ -51,6 +53,7 @@ export default function LandingPage({
     const [loadingStep, setLoadingStep] = useState(0)
     const [elapsedSeconds, setElapsedSeconds] = useState(0)
     const [error, setError] = useState('')
+    const [showCvBuilder, setShowCvBuilder] = useState(false)
 
     useEffect(() => {
         // Silently wake up Render free-tier backend while user prepares their resume
@@ -116,6 +119,26 @@ export default function LandingPage({
         setTargetJobTitle(preset.targetJobTitle)
         setResumeText(preset.resumeText)
         navigate('/dashboard')
+    }
+
+    const handleAnalyzeGeneratedCV = async (plainText, builtJobTitle) => {
+        const response = await axios.post(
+            apiUrl('/api/analyze-resume-text'),
+            {
+                resume_text: plainText,
+                target_job_title: builtJobTitle,
+                include_resources: true,
+                include_projects: true,
+            },
+            { timeout: 120000 }
+        )
+        if (response.data.success) {
+            setAnalysisData(response.data.data)
+            setTargetJobTitle(builtJobTitle)
+            setResumeText(response.data.resume_text || plainText)
+            setShowCvBuilder(false)
+            navigate('/dashboard')
+        }
     }
 
     const handleSubmit = async (e) => {
@@ -410,6 +433,32 @@ export default function LandingPage({
                         </button>
                     </form>
 
+                    {/* Build ATS Resume CTA */}
+                    <div className="mt-5 p-4 rounded-xl bg-dark-card/85 border border-brand-sky/35 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-500/35 flex items-center justify-center flex-shrink-0">
+                                <FileCheck2 className="w-4 h-4 text-brand-sky" />
+                            </div>
+                            <div>
+                                <p className="text-sm font-semibold text-white">
+                                    Don&apos;t have a professional resume yet?
+                                </p>
+                                <p className="text-xs text-slate-400">
+                                    Fill quick details — AI asks missing questions, audits ATS strength, and builds your CV.
+                                </p>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setShowCvBuilder(true)}
+                            disabled={loading}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-500/15 border border-sky-400/50 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 transition-colors"
+                        >
+                            <Sparkles className="w-3.5 h-3.5 text-brand-amber" />
+                            <span>Build ATS Resume</span>
+                        </button>
+                    </div>
+
                     {/* 1-Click Demo Presets */}
                     <div className="mt-7 pt-6 border-t border-dark-border">
                         <div className="flex items-center justify-between gap-2 mb-3">
@@ -450,6 +499,19 @@ export default function LandingPage({
                     </div>
                 </div>
             </div>
+
+            {showCvBuilder && (
+                <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
+                    <div className="max-w-4xl mx-auto my-4">
+                        <ATSResumeBuilder
+                            isModal
+                            initialJobTitle={jobTitle}
+                            onClose={() => setShowCvBuilder(false)}
+                            onAnalyzeGeneratedCV={handleAnalyzeGeneratedCV}
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
