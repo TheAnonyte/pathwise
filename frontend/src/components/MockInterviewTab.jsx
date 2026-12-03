@@ -21,13 +21,12 @@ export default function MockInterviewTab({ resumeText, targetJobTitle, onAnswerG
     const [questions, setQuestions] = useState([])
     const [currentIdx, setCurrentIdx] = useState(0)
     const [answer, setAnswer] = useState('')
-    const [evaluations, setEvaluations] = useState([]) // [{ question, answer, evaluation }]
+    const [evaluations, setEvaluations] = useState([])
     const [currentEval, setCurrentEval] = useState(null)
     const [loading, setLoading] = useState(false)
     const [evaluating, setEvaluating] = useState(false)
     const [error, setError] = useState('')
 
-    // Voice capabilities
     const [voiceOutput, setVoiceOutput] = useState(false)
     const [isListening, setIsListening] = useState(false)
     const recognitionRef = useRef(null)
@@ -166,17 +165,17 @@ export default function MockInterviewTab({ resumeText, targetJobTitle, onAnswerG
         : 0
 
     return (
-        <div className="glass rounded-2xl p-6 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-dark-border">
+        <div className="studio-panel p-6 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-rule">
                 <div>
-                    <div className="flex items-center gap-2">
-                        <h2 className="text-xl font-semibold text-white">Interview Arena</h2>
-                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 font-medium">
+                    <div className="flex items-center gap-2.5">
+                        <h2 className="font-display text-xl font-bold text-ink">Interview Arena</h2>
+                        <span className="font-mono text-[11px] px-2.5 py-0.5 rounded bg-[var(--accent-tint)] border border-accent/30 text-accent font-medium">
                             +40–60 XP / Answer
                         </span>
                     </div>
-                    <p className="text-sm text-gray-400 mt-1">
-                        Practice tailored questions for <span className="text-white font-medium">{targetJobTitle}</span> with live technical &amp; clarity scoring.
+                    <p className="text-sm text-ink-muted mt-1">
+                        Practice tailored questions for <span className="text-ink font-semibold">{targetJobTitle}</span> with live technical and clarity scoring.
                     </p>
                 </div>
 
@@ -189,10 +188,10 @@ export default function MockInterviewTab({ resumeText, targetJobTitle, onAnswerG
                                 setVoiceOutput(next)
                                 if (!next) window.speechSynthesis.cancel()
                             }}
-                            className={`inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg border transition-colors ${
+                            className={`inline-flex items-center gap-1.5 font-mono text-xs px-3 py-2 rounded-editorial border transition-colors ${
                                 voiceOutput
-                                    ? 'bg-neon-cyan/15 border-neon-cyan text-neon-cyan'
-                                    : 'bg-dark-card border-dark-border text-gray-400 hover:text-white'
+                                    ? 'bg-[var(--accent-tint)] border-accent text-accent font-medium'
+                                    : 'bg-paper border-rule text-ink-muted hover:text-ink'
                             }`}
                         >
                             {voiceOutput ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -203,7 +202,7 @@ export default function MockInterviewTab({ resumeText, targetJobTitle, onAnswerG
                         <button
                             type="button"
                             onClick={resetSession}
-                            className="inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg bg-dark-card border border-dark-border text-gray-300 hover:text-white"
+                            className="studio-btn-secondary inline-flex items-center gap-1.5 text-xs px-3 py-2"
                         >
                             <RotateCcw className="w-3.5 h-3.5" />
                             <span>Reset</span>
@@ -213,34 +212,33 @@ export default function MockInterviewTab({ resumeText, targetJobTitle, onAnswerG
             </div>
 
             {error && (
-                <div className="flex items-start gap-2.5 bg-red-950/50 border border-red-500/60 text-red-200 px-4 py-3 rounded-xl text-sm">
-                    <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+                <div role="alert" className="flex items-start gap-2.5 bg-[var(--status-warn-bg)] border border-status-warn/40 border-l-4 border-l-status-warn text-ink px-4 py-3 rounded-editorial text-sm">
+                    <AlertCircle className="w-4 h-4 text-status-warn flex-shrink-0 mt-0.5" />
                     <span>{error}</span>
                 </div>
             )}
 
-            {/* Setup Screen */}
             {questions.length === 0 && (
-                <div className="bg-dark-card/80 border border-dark-border rounded-xl p-6 text-center space-y-5">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-neon-cyan/20 to-neon-purple/20 border border-neon-cyan/30 flex items-center justify-center mx-auto">
-                        <Sparkles className="w-6 h-6 text-neon-cyan" />
+                <div className="bg-paper border border-rule rounded-editorial p-6 sm:p-8 text-center space-y-5">
+                    <div className="w-12 h-12 rounded-editorial bg-[var(--accent-tint)] border border-accent/30 flex items-center justify-center mx-auto">
+                        <Sparkles className="w-5 h-5 text-accent" />
                     </div>
                     <div>
-                        <h3 className="text-lg font-semibold text-white">Choose Interview Difficulty</h3>
-                        <p className="text-sm text-gray-400 mt-1">
+                        <h3 className="font-display text-lg font-bold text-ink">Choose Interview Difficulty</h3>
+                        <p className="text-sm text-ink-muted mt-1">
                             Generates 5 questions grounded in your resume and grades every answer out of 10.
                         </p>
                     </div>
-                    <div className="flex justify-center gap-2.5 flex-wrap">
+                    <div className="flex justify-center gap-2 flex-wrap">
                         {['easy', 'medium', 'hard'].map((level) => (
                             <button
                                 key={level}
                                 type="button"
                                 onClick={() => setDifficulty(level)}
-                                className={`px-4 py-2 rounded-xl text-sm font-medium capitalize border transition-colors ${
+                                className={`font-mono px-4 py-2 rounded-editorial text-xs uppercase tracking-wider font-medium border transition-colors ${
                                     difficulty === level
-                                        ? 'bg-neon-cyan/20 border-neon-cyan text-neon-cyan'
-                                        : 'bg-dark-bg border-dark-border text-gray-400 hover:text-white'
+                                        ? 'bg-ink border-ink text-white'
+                                        : 'bg-surface border-rule text-ink-muted hover:text-ink'
                                 }`}
                             >
                                 {level}
@@ -251,7 +249,7 @@ export default function MockInterviewTab({ resumeText, targetJobTitle, onAnswerG
                         type="button"
                         onClick={startInterview}
                         disabled={loading}
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 text-slate-950 font-bold hover:opacity-95 disabled:opacity-50"
+                        className="studio-btn-primary inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold disabled:opacity-50"
                     >
                         {loading ? (
                             <>
@@ -268,44 +266,41 @@ export default function MockInterviewTab({ resumeText, targetJobTitle, onAnswerG
                 </div>
             )}
 
-            {/* Active Question */}
             {questions.length > 0 && !isComplete && (
                 <div className="space-y-5">
-                    <div className="flex items-center justify-between text-xs text-gray-400">
-                        <span className="font-medium text-neon-cyan">
-                            Question {currentIdx + 1} of {questions.length} ({difficulty})
+                    <div className="flex items-center justify-between font-mono text-xs text-ink-muted">
+                        <span className="font-semibold text-accent">
+                            QUESTION 0{currentIdx + 1} / 0{questions.length} ({difficulty.toUpperCase()})
                         </span>
                         <span>Answered: {evaluations.length}/{questions.length}</span>
                     </div>
 
-                    <div className="p-5 rounded-xl bg-dark-card border border-neon-cyan/30">
-                        <p className="text-base sm:text-lg font-medium text-white leading-relaxed">
+                    <div className="p-5 rounded-editorial bg-paper border border-rule border-l-4 border-l-accent">
+                        <p className="text-base sm:text-lg font-medium text-ink leading-relaxed">
                             {questions[currentIdx]}
                         </p>
                     </div>
 
                     {!currentEval ? (
                         <form onSubmit={handleSubmitAnswer} className="space-y-3">
-                            <div className="relative">
-                                <textarea
-                                    rows={5}
-                                    value={answer}
-                                    onChange={(e) => setAnswer(e.target.value)}
-                                    placeholder="Type your response or use the mic to dictate..."
-                                    disabled={evaluating}
-                                    className="w-full p-4 bg-dark-card border border-dark-border rounded-xl focus:outline-none focus:ring-2 focus:ring-neon-cyan text-white placeholder-gray-500 text-sm resize-y"
-                                />
-                            </div>
+                            <textarea
+                                rows={5}
+                                value={answer}
+                                onChange={(e) => setAnswer(e.target.value)}
+                                placeholder="Type your response or use the mic to dictate..."
+                                disabled={evaluating}
+                                className="w-full p-4 bg-paper border border-rule rounded-editorial focus:bg-surface focus:border-accent text-ink placeholder:text-ink-muted/65 text-sm resize-y transition-colors"
+                            />
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 {speechSupported ? (
                                     <button
                                         type="button"
                                         onClick={toggleListening}
                                         disabled={evaluating}
-                                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm border transition-colors ${
+                                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-editorial text-xs font-medium border transition-colors ${
                                             isListening
-                                                ? 'bg-pink-950/70 border-neon-pink text-pink-200 animate-pulse'
-                                                : 'bg-dark-card border-dark-border text-gray-300 hover:border-neon-cyan hover:text-neon-cyan'
+                                                ? 'bg-[var(--status-warn-bg)] border-status-warn text-status-warn'
+                                                : 'bg-surface border-rule text-ink hover:border-ink'
                                         }`}
                                     >
                                         {isListening ? (
@@ -315,21 +310,21 @@ export default function MockInterviewTab({ resumeText, targetJobTitle, onAnswerG
                                             </>
                                         ) : (
                                             <>
-                                                <Mic className="w-4 h-4" />
+                                                <Mic className="w-4 h-4 text-accent" />
                                                 <span>Voice Answer</span>
                                             </>
                                         )}
                                     </button>
                                 ) : (
-                                    <span className="text-xs text-gray-500">
-                                        Voice dictation is available in Chrome/Edge browsers.
+                                    <span className="font-mono text-[11px] text-ink-muted">
+                                        Voice dictation is supported in Chrome/Edge.
                                     </span>
                                 )}
 
                                 <button
                                     type="submit"
                                     disabled={evaluating || !answer.trim()}
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 text-slate-950 text-sm font-bold disabled:opacity-50"
+                                    className="studio-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium disabled:opacity-50"
                                 >
                                     {evaluating ? (
                                         <>
@@ -337,53 +332,53 @@ export default function MockInterviewTab({ resumeText, targetJobTitle, onAnswerG
                                             <span>Grading Answer...</span>
                                         </>
                                     ) : (
-                                        <span>Submit for AI Grading</span>
+                                        <span>Submit for Grading</span>
                                     )}
                                 </button>
                             </div>
                         </form>
                     ) : (
-                        <div className="space-y-4 bg-dark-card/90 border border-dark-border rounded-xl p-5">
+                        <div className="animate-pop-in space-y-4 bg-paper border border-rule rounded-editorial p-5">
                             <div className="grid grid-cols-3 gap-3">
-                                <div className="p-3 rounded-lg bg-dark-bg border border-dark-border text-center">
-                                    <div className="text-xs text-slate-400">Overall</div>
-                                    <div className="text-2xl font-bold text-emerald-400">
+                                <div className="p-3 rounded-editorial bg-surface border border-rule text-center">
+                                    <div className="font-mono text-[11px] uppercase text-ink-muted">Overall</div>
+                                    <div className="font-display text-2xl font-bold text-accent">
                                         {currentEval.overall_score}/10
                                     </div>
                                 </div>
-                                <div className="p-3 rounded-lg bg-dark-bg border border-dark-border text-center">
-                                    <div className="text-xs text-slate-400">Technical</div>
-                                    <div className="text-2xl font-bold text-sky-300">
+                                <div className="p-3 rounded-editorial bg-surface border border-rule text-center">
+                                    <div className="font-mono text-[11px] uppercase text-ink-muted">Technical</div>
+                                    <div className="font-display text-2xl font-bold text-status-pass">
                                         {currentEval.technical_accuracy}/10
                                     </div>
                                 </div>
-                                <div className="p-3 rounded-lg bg-dark-bg border border-dark-border text-center">
-                                    <div className="text-xs text-slate-400">Clarity</div>
-                                    <div className="text-2xl font-bold text-amber-300">
+                                <div className="p-3 rounded-editorial bg-surface border border-rule text-center">
+                                    <div className="font-mono text-[11px] uppercase text-ink-muted">Clarity</div>
+                                    <div className="font-display text-2xl font-bold text-status-warn">
                                         {currentEval.clarity_structure}/10
                                     </div>
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="p-3.5 rounded-lg bg-emerald-950/30 border border-emerald-500/30">
-                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-emerald-300 mb-2">
+                                <div className="p-4 rounded-editorial bg-[var(--status-pass-bg)] border border-status-pass/30">
+                                    <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-status-pass mb-2">
                                         Strengths
                                     </h4>
-                                    <ul className="space-y-1 text-xs sm:text-sm text-gray-200">
+                                    <ul className="space-y-1.5 text-xs sm:text-sm text-ink">
                                         {(currentEval.strengths || []).map((s, idx) => (
                                             <li key={idx} className="flex items-start gap-1.5">
-                                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0 mt-0.5" />
+                                                <CheckCircle2 className="w-3.5 h-3.5 text-status-pass flex-shrink-0 mt-0.5" />
                                                 <span>{s}</span>
                                             </li>
                                         ))}
                                     </ul>
                                 </div>
-                                <div className="p-3.5 rounded-lg bg-pink-950/25 border border-pink-500/30">
-                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-pink-300 mb-2">
+                                <div className="p-4 rounded-editorial bg-[var(--status-warn-bg)] border border-status-warn/30">
+                                    <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-status-warn mb-2">
                                         How to Improve
                                     </h4>
-                                    <ul className="space-y-1 text-xs sm:text-sm text-gray-200">
+                                    <ul className="space-y-1.5 text-xs sm:text-sm text-ink">
                                         {(currentEval.improvements || []).map((item, idx) => (
                                             <li key={idx}>• {item}</li>
                                         ))}
@@ -391,13 +386,13 @@ export default function MockInterviewTab({ resumeText, targetJobTitle, onAnswerG
                                 </div>
                             </div>
 
-                            <div className="p-4 rounded-lg bg-dark-bg border border-dark-border space-y-2">
-                                <h4 className="text-xs font-semibold uppercase tracking-wider text-neon-cyan">
+                            <div className="p-4 rounded-editorial bg-surface border border-rule space-y-2">
+                                <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
                                     High-Impact Sample Answer
                                 </h4>
-                                <p className="text-sm text-gray-200 leading-relaxed">{currentEval.ideal_answer}</p>
+                                <p className="text-sm text-ink leading-relaxed">{currentEval.ideal_answer}</p>
                                 {currentEval.follow_up_tip && (
-                                    <p className="text-xs text-purple-300 pt-1">
+                                    <p className="text-xs text-ink-muted pt-1 border-t border-rule">
                                         Follow-up Tip: {currentEval.follow_up_tip}
                                     </p>
                                 )}
@@ -407,7 +402,7 @@ export default function MockInterviewTab({ resumeText, targetJobTitle, onAnswerG
                                 <button
                                     type="button"
                                     onClick={handleNextQuestion}
-                                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-neon-cyan to-neon-purple text-white text-sm font-semibold"
+                                    className="studio-btn-primary inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium"
                                 >
                                     <span>
                                         {currentIdx + 1 < questions.length
@@ -422,34 +417,34 @@ export default function MockInterviewTab({ resumeText, targetJobTitle, onAnswerG
                 </div>
             )}
 
-            {/* Final Scorecard */}
             {isComplete && (
-                <div className="bg-dark-card/90 border border-neon-cyan/40 rounded-xl p-6 space-y-5">
+                <div className="animate-pop-in bg-paper border border-rule rounded-editorial p-6 space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 rounded-2xl bg-neon-cyan/15 border border-neon-cyan/40 flex items-center justify-center">
-                                <Award className="w-6 h-6 text-neon-cyan" />
+                            <div className="w-11 h-11 rounded-editorial bg-[var(--accent-tint)] border border-accent/30 flex items-center justify-center">
+                                <Award className="w-5 h-5 text-accent" />
                             </div>
                             <div>
-                                <h3 className="text-xl font-bold text-white">Interview Complete</h3>
-                                <p className="text-sm text-gray-400">
+                                <h3 className="font-display text-xl font-bold text-ink">Interview Complete</h3>
+                                <p className="text-sm text-ink-muted">
                                     Average Score across {evaluations.length} questions
                                 </p>
                             </div>
                         </div>
-                        <div className="text-3xl font-extrabold text-neon-cyan">{avgOverall} / 10</div>
+                        <div className="font-display text-3xl font-bold text-accent">{avgOverall} / 10</div>
                     </div>
 
-                    <div className="space-y-2.5">
+                    <div className="space-y-2">
                         {evaluations.map((item, idx) => (
                             <div
                                 key={idx}
-                                className="p-3.5 rounded-lg bg-dark-bg border border-dark-border flex items-center justify-between gap-3"
+                                className="p-3.5 rounded-editorial bg-surface border border-rule flex items-center justify-between gap-3"
                             >
-                                <p className="text-sm text-gray-200 truncate">
-                                    Q{idx + 1}: {item.question}
+                                <p className="text-sm text-ink truncate">
+                                    <span className="font-mono text-xs text-ink-muted mr-2">Q0{idx + 1}</span>
+                                    {item.question}
                                 </p>
-                                <span className="text-sm font-semibold text-neon-purple flex-shrink-0">
+                                <span className="font-mono text-xs font-semibold text-accent flex-shrink-0">
                                     {item.evaluation.overall_score}/10
                                 </span>
                             </div>
@@ -459,7 +454,7 @@ export default function MockInterviewTab({ resumeText, targetJobTitle, onAnswerG
                     <button
                         type="button"
                         onClick={resetSession}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-neon-cyan to-neon-purple text-white text-sm font-semibold"
+                        className="studio-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium"
                     >
                         <RotateCcw className="w-4 h-4" />
                         <span>Run Another Mock Interview</span>

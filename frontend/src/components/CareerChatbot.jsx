@@ -13,13 +13,13 @@ const QUICK_PROMPTS = [
 export default function CareerChatbot({ analysisData, resumeText, targetJobTitle, onClose }) {
     const initialGreeting = {
         role: 'assistant',
-        content: `Hi! I'm your **Pathwise AI Advisor** for **${targetJobTitle || 'your target role'}**. Ask me about closing your skill gaps, prioritizing your roadmap, or launch a tailored mock interview below.`,
+        content: `Hi! I'm your **Pathwise Mentor** for **${targetJobTitle || 'your target role'}**. Ask me about closing your skill gaps, prioritizing your roadmap, or launch a quick mock interview below.`,
     }
 
     const [messages, setMessages] = useState([initialGreeting])
     const [input, setInput] = useState('')
     const [loading, setLoading] = useState(false)
-    const [mode, setMode] = useState('advisor') // 'advisor' or 'interviewer'
+    const [mode, setMode] = useState('advisor')
     const [interviewQuestions, setInterviewQuestions] = useState([])
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
     const messagesEndRef = useRef(null)
@@ -102,7 +102,7 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
                             {
                                 role: 'assistant',
                                 content:
-                                    'Mock interview complete! Open the **Mock Interview** tab for voice mode and full session scorecards, or ask me any career questions here.',
+                                    'Mock interview complete! Open the **Arena** tab for voice mode and full session scorecards, or ask any career questions here.',
                             },
                         ])
                         setMode('advisor')
@@ -179,16 +179,16 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
     }
 
     return (
-        <div className="fixed bottom-24 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[400px] h-[75vh] max-h-[620px] glass rounded-2xl shadow-2xl flex flex-col z-50 overflow-hidden border border-neon-cyan/30">
+        <div className="animate-pop-in fixed bottom-24 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[400px] h-[75vh] max-h-[620px] studio-panel flex flex-col z-50 overflow-hidden shadow-2xl">
             {/* Header */}
-            <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-amber-500 p-3.5 flex items-center justify-between gap-2">
+            <div className="bg-ink text-white p-3.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-black/25 flex items-center justify-center flex-shrink-0">
+                    <div className="w-8 h-8 rounded-editorial bg-accent flex items-center justify-center flex-shrink-0">
                         <Bot className="w-4 h-4 text-white" />
                     </div>
                     <div className="min-w-0">
-                        <h3 className="font-semibold text-white text-sm truncate">Career Assistant</h3>
-                        <p className="text-[11px] text-white/90 flex items-center gap-1">
+                        <h3 className="font-semibold text-white text-sm truncate">Pathwise Mentor</h3>
+                        <p className="font-mono text-[11px] text-slate-300 flex items-center gap-1">
                             {mode === 'advisor' ? (
                                 <>
                                     <MessageSquare className="w-3 h-3" />
@@ -210,7 +210,8 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
                         type="button"
                         onClick={handleResetChat}
                         title="Reset conversation"
-                        className="text-white/90 hover:text-white hover:bg-white/20 rounded-lg p-1.5 transition-colors"
+                        aria-label="Reset conversation"
+                        className="text-slate-300 hover:text-white hover:bg-white/10 rounded p-1.5 transition-colors"
                     >
                         <RotateCcw className="w-4 h-4" />
                     </button>
@@ -218,7 +219,7 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
                         type="button"
                         onClick={onClose}
                         aria-label="Close chat"
-                        className="text-white/90 hover:text-white hover:bg-white/20 rounded-lg p-1.5 transition-colors"
+                        className="text-slate-300 hover:text-white hover:bg-white/10 rounded p-1.5 transition-colors"
                     >
                         <X className="w-4 h-4" />
                     </button>
@@ -226,7 +227,7 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-paper">
                 {messages.map((message, index) => {
                     const isUser = message.role === 'user'
                     return (
@@ -235,28 +236,28 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
                             className={`flex items-start gap-2 ${isUser ? 'justify-end' : 'justify-start'}`}
                         >
                             {!isUser && (
-                                <div className="w-6 h-6 rounded-full bg-neon-cyan/15 border border-neon-cyan/40 flex items-center justify-center flex-shrink-0 mt-1">
-                                    <Sparkles className="w-3 h-3 text-neon-cyan" />
+                                <div className="w-6 h-6 rounded bg-[var(--accent-tint)] border border-accent/30 flex items-center justify-center flex-shrink-0 mt-1">
+                                    <Sparkles className="w-3 h-3 text-accent" />
                                 </div>
                             )}
                             <div
-                                className={`max-w-[82%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed ${
+                                className={`max-w-[82%] px-3.5 py-2.5 rounded-editorial text-sm leading-relaxed ${
                                     isUser
-                                        ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-medium rounded-br-sm'
-                                        : 'bg-dark-card border border-dark-border text-slate-200 rounded-bl-sm'
+                                        ? 'bg-accent text-white'
+                                        : 'bg-surface border border-rule text-ink'
                                 }`}
                             >
                                 {isUser ? (
                                     <p className="whitespace-pre-wrap">{message.content}</p>
                                 ) : (
-                                    <div className="space-y-2 [&>ul]:list-disc [&>ul]:pl-4 [&>ol]:list-decimal [&>ol]:pl-4 [&>p]:leading-relaxed [&_strong]:text-white [&_code]:bg-dark-bg [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-neon-cyan [&_code]:text-xs">
+                                    <div className="space-y-2 [&>ul]:list-disc [&>ul]:pl-4 [&>ol]:list-decimal [&>ol]:pl-4 [&>p]:leading-relaxed [&_strong]:text-ink [&_strong]:font-semibold [&_code]:bg-paper [&_code]:border [&_code]:border-rule [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-accent [&_code]:font-mono [&_code]:text-xs">
                                         <ReactMarkdown>{message.content}</ReactMarkdown>
                                     </div>
                                 )}
                             </div>
                             {isUser && (
-                                <div className="w-6 h-6 rounded-full bg-neon-purple/20 border border-neon-purple/40 flex items-center justify-center flex-shrink-0 mt-1">
-                                    <User className="w-3 h-3 text-purple-200" />
+                                <div className="w-6 h-6 rounded bg-ink text-white flex items-center justify-center flex-shrink-0 mt-1">
+                                    <User className="w-3 h-3" />
                                 </div>
                             )}
                         </div>
@@ -264,18 +265,18 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
                 })}
                 {loading && (
                     <div className="flex justify-start items-center gap-2">
-                        <div className="w-6 h-6 rounded-full bg-neon-cyan/15 border border-neon-cyan/40 flex items-center justify-center">
-                            <Sparkles className="w-3 h-3 text-neon-cyan" />
+                        <div className="w-6 h-6 rounded bg-[var(--accent-tint)] border border-accent/30 flex items-center justify-center">
+                            <Sparkles className="w-3 h-3 text-accent" />
                         </div>
-                        <div className="bg-dark-card border border-dark-border px-4 py-2.5 rounded-2xl">
+                        <div className="bg-surface border border-rule px-4 py-2.5 rounded-editorial">
                             <div className="flex space-x-1.5">
-                                <div className="w-2 h-2 bg-neon-cyan rounded-full animate-bounce" />
+                                <div className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce" />
                                 <div
-                                    className="w-2 h-2 bg-neon-purple rounded-full animate-bounce"
+                                    className="w-1.5 h-1.5 bg-ink rounded-full animate-bounce"
                                     style={{ animationDelay: '0.12s' }}
                                 />
                                 <div
-                                    className="w-2 h-2 bg-neon-pink rounded-full animate-bounce"
+                                    className="w-1.5 h-1.5 bg-ink-muted rounded-full animate-bounce"
                                     style={{ animationDelay: '0.24s' }}
                                 />
                             </div>
@@ -285,34 +286,21 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
                 <div ref={messagesEndRef} />
             </div>
 
-            {/* Quick Actions (advisor starter) */}
+            {/* Quick Actions */}
             {mode === 'advisor' && messages.length <= 2 && (
-                <div className="px-3.5 pb-2.5 space-y-2 border-t border-dark-border/60 pt-2.5 bg-dark-bg/40">
+                <div className="px-3.5 pb-2.5 space-y-2 border-t border-rule pt-2.5 bg-surface">
                     <div className="flex gap-1.5 flex-wrap">
-                        <button
-                            type="button"
-                            onClick={() => startInterview('easy')}
-                            className="text-[11px] px-2.5 py-1 bg-dark-card border border-neon-cyan/50 text-cyan-200 rounded-full hover:bg-neon-cyan/15 transition-colors"
-                            disabled={loading}
-                        >
-                            Easy Interview
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => startInterview('medium')}
-                            className="text-[11px] px-2.5 py-1 bg-dark-card border border-neon-purple/50 text-purple-200 rounded-full hover:bg-neon-purple/15 transition-colors"
-                            disabled={loading}
-                        >
-                            Medium Interview
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => startInterview('hard')}
-                            className="text-[11px] px-2.5 py-1 bg-dark-card border border-neon-pink/50 text-pink-200 rounded-full hover:bg-neon-pink/15 transition-colors"
-                            disabled={loading}
-                        >
-                            Hard Interview
-                        </button>
+                        {['easy', 'medium', 'hard'].map((level) => (
+                            <button
+                                key={level}
+                                type="button"
+                                onClick={() => startInterview(level)}
+                                className="font-mono text-[11px] px-2.5 py-1 bg-paper border border-rule text-ink rounded hover:border-accent hover:text-accent transition-colors capitalize"
+                                disabled={loading}
+                            >
+                                {level} Interview
+                            </button>
+                        ))}
                     </div>
                     <div className="flex flex-col gap-1">
                         {QUICK_PROMPTS.map((prompt) => (
@@ -321,7 +309,7 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
                                 type="button"
                                 disabled={loading}
                                 onClick={() => sendQuestion(prompt)}
-                                className="text-left text-[11px] px-2.5 py-1.5 rounded-lg bg-dark-card/80 border border-dark-border text-gray-300 hover:border-neon-cyan/50 hover:text-white transition-colors truncate"
+                                className="text-left text-[11px] px-2.5 py-1.5 rounded bg-paper border border-rule text-ink-muted hover:border-accent hover:text-ink transition-colors truncate"
                             >
                                 {prompt}
                             </button>
@@ -331,7 +319,7 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
             )}
 
             {/* Input */}
-            <div className="p-3.5 border-t border-dark-border bg-dark-bg/60">
+            <div className="p-3.5 border-t border-rule bg-surface">
                 <div className="flex gap-2">
                     <input
                         type="text"
@@ -339,7 +327,7 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={handleKeyDown}
                         placeholder={mode === 'advisor' ? 'Ask a career question...' : 'Type your interview answer...'}
-                        className="flex-1 px-3.5 py-2 bg-dark-card border border-dark-border rounded-xl focus:outline-none focus:ring-2 focus:ring-neon-cyan text-white text-sm placeholder-gray-500"
+                        className="flex-1 px-3.5 py-2 bg-paper border border-rule rounded-editorial focus:bg-surface focus:border-accent text-ink text-sm placeholder:text-ink-muted/65 transition-colors"
                         disabled={loading}
                     />
                     <button
@@ -347,7 +335,7 @@ export default function CareerChatbot({ analysisData, resumeText, targetJobTitle
                         onClick={() => sendQuestion(input)}
                         disabled={loading || !input.trim()}
                         aria-label="Send message"
-                        className="px-3.5 py-2 bg-gradient-to-r from-emerald-500 to-amber-500 rounded-xl text-slate-950 font-bold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center"
+                        className="studio-btn-primary px-3.5 py-2 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center"
                     >
                         <Send className="w-4 h-4" />
                     </button>

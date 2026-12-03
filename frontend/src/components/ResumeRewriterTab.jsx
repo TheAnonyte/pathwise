@@ -45,18 +45,18 @@ export default function ResumeRewriterTab({
     }
 
     return (
-        <div className="glass rounded-2xl p-6 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-dark-border">
+        <div className="studio-panel p-6 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-rule">
                 <div>
-                    <div className="flex items-center gap-2">
-                        <h2 className="text-xl font-semibold text-white">ATS Resume Forge</h2>
-                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-medium">
+                    <div className="flex items-center gap-2.5">
+                        <h2 className="font-display text-xl font-bold text-ink">ATS Resume Forge</h2>
+                        <span className="font-mono text-[11px] px-2.5 py-0.5 rounded bg-[var(--accent-tint)] border border-accent/30 text-accent font-medium">
                             +50 XP • Before → After
                         </span>
                     </div>
-                    <p className="text-sm text-gray-400 mt-1">
+                    <p className="text-sm text-ink-muted mt-1">
                         Transform passive resume lines into impact-driven, ATS-aligned bullets tailored for{' '}
-                        <span className="text-white font-medium">{targetJobTitle}</span>.
+                        <span className="text-ink font-semibold">{targetJobTitle}</span>.
                     </p>
                 </div>
 
@@ -64,7 +64,7 @@ export default function ResumeRewriterTab({
                     type="button"
                     onClick={handleRewrite}
                     disabled={loading}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 text-slate-950 text-sm font-bold hover:opacity-95 disabled:opacity-50"
+                    className="studio-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium disabled:opacity-50"
                 >
                     {loading ? (
                         <>
@@ -81,49 +81,48 @@ export default function ResumeRewriterTab({
             </div>
 
             <div>
-                <label className="block text-xs font-medium text-gray-400 mb-2">
-                    Optional: Paste specific experience/project bullets you want prioritized
+                <label className="block font-mono text-xs uppercase tracking-wider text-ink-muted mb-2">
+                    Optional: Paste specific experience or project bullets to prioritize
                 </label>
                 <textarea
                     rows={3}
                     value={customBullets}
                     onChange={(e) => setCustomBullets(e.target.value)}
                     placeholder="- Built REST APIs with Flask for internal inventory tracking&#10;- Wrote Python scripts to clean weekly CSV reports"
-                    className="w-full p-3.5 bg-dark-card border border-dark-border rounded-xl focus:outline-none focus:ring-2 focus:ring-neon-cyan text-white placeholder-gray-500 text-sm"
+                    className="w-full p-3.5 bg-paper border border-rule rounded-editorial focus:bg-surface focus:border-accent text-ink placeholder:text-ink-muted/65 text-sm transition-colors"
                 />
             </div>
 
             {error && (
-                <div className="flex items-start gap-2.5 bg-red-950/50 border border-red-500/60 text-red-200 px-4 py-3 rounded-xl text-sm">
-                    <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+                <div role="alert" className="flex items-start gap-2.5 bg-[var(--status-warn-bg)] border border-status-warn/40 border-l-4 border-l-status-warn text-ink px-4 py-3 rounded-editorial text-sm">
+                    <AlertCircle className="w-4 h-4 text-status-warn flex-shrink-0 mt-0.5" />
                     <span>{error}</span>
                 </div>
             )}
 
             {!result && !loading && (
-                <div className="bg-dark-card/60 border border-dashed border-dark-border rounded-xl p-8 text-center space-y-2">
-                    <FileEdit className="w-8 h-8 text-neon-cyan mx-auto" />
-                    <p className="text-sm text-gray-300">
-                        Click <span className="text-neon-cyan font-medium">Rewrite My Resume Bullets</span> to audit your ATS keywords and generate side-by-side improvements.
+                <div className="bg-paper border border-dashed border-rule rounded-editorial p-8 text-center space-y-2">
+                    <FileEdit className="w-7 h-7 text-accent mx-auto" />
+                    <p className="text-sm text-ink-muted">
+                        Click <span className="text-accent font-semibold">Rewrite My Resume Bullets</span> to audit ATS keywords and generate side-by-side improvements.
                     </p>
                 </div>
             )}
 
             {result && (
-                <div className="space-y-6">
-                    {/* ATS Keyword Coverage */}
-                    <div className="bg-dark-card/90 border border-dark-border rounded-xl p-5 space-y-4">
-                        <p className="text-sm text-gray-200 leading-relaxed">{result.ats_summary}</p>
+                <div className="animate-pop-in space-y-6">
+                    <div className="bg-paper border border-rule rounded-editorial p-5 space-y-4">
+                        <p className="text-sm text-ink leading-relaxed">{result.ats_summary}</p>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-300 mb-2">
+                                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-status-pass mb-2">
                                     Matched ATS Keywords
                                 </h3>
                                 <div className="flex flex-wrap gap-1.5">
                                     {(result.matched_keywords || []).map((kw, idx) => (
                                         <span
                                             key={idx}
-                                            className="text-xs px-2.5 py-1 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-200"
+                                            className="font-mono text-xs px-2.5 py-0.5 rounded bg-[var(--status-pass-bg)] border border-status-pass/30 text-status-pass"
                                         >
                                             {kw}
                                         </span>
@@ -131,14 +130,14 @@ export default function ResumeRewriterTab({
                                 </div>
                             </div>
                             <div>
-                                <h3 className="text-xs font-semibold uppercase tracking-wider text-pink-300 mb-2">
-                                    Missing ATS Keywords to Add (If Applicable)
+                                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-status-warn mb-2">
+                                    Missing Keywords to Add (If Applicable)
                                 </h3>
                                 <div className="flex flex-wrap gap-1.5">
                                     {(result.missing_keywords || []).map((kw, idx) => (
                                         <span
                                             key={idx}
-                                            className="text-xs px-2.5 py-1 rounded-full bg-pink-950/70 border border-pink-500/40 text-pink-200"
+                                            className="font-mono text-xs px-2.5 py-0.5 rounded bg-[var(--status-warn-bg)] border border-status-warn/30 text-status-warn"
                                         >
                                             {kw}
                                         </span>
@@ -148,38 +147,37 @@ export default function ResumeRewriterTab({
                         </div>
                     </div>
 
-                    {/* Before -> After Diff Cards */}
                     <div className="space-y-4">
                         {(result.rewrites || []).map((item, idx) => (
                             <div
                                 key={idx}
-                                className="bg-dark-card/90 border border-dark-border rounded-xl p-5 space-y-3"
+                                className="bg-paper border border-rule rounded-editorial p-5 space-y-3"
                             >
                                 <div className="grid grid-cols-1 lg:grid-cols-11 gap-3 items-stretch">
-                                    <div className="lg:col-span-5 p-3.5 rounded-lg bg-dark-bg border border-dark-border">
-                                        <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                                    <div className="lg:col-span-5 p-3.5 rounded-editorial bg-surface border border-rule">
+                                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                                             Before
                                         </span>
-                                        <p className="text-sm text-gray-300 mt-1 leading-relaxed">{item.original}</p>
+                                        <p className="text-sm text-ink-muted mt-1 leading-relaxed">{item.original}</p>
                                     </div>
 
                                     <div className="hidden lg:flex lg:col-span-1 items-center justify-center">
-                                        <ArrowRight className="w-5 h-5 text-neon-cyan" />
+                                        <ArrowRight className="w-4 h-4 text-accent" />
                                     </div>
 
-                                    <div className="lg:col-span-5 p-3.5 rounded-lg bg-neon-cyan/10 border border-neon-cyan/40">
+                                    <div className="lg:col-span-5 p-3.5 rounded-editorial bg-[var(--accent-tint)] border border-accent/35">
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="text-[11px] font-semibold uppercase tracking-wider text-neon-cyan">
+                                            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
                                                 After (ATS Optimized)
                                             </span>
                                             <button
                                                 type="button"
                                                 onClick={() => handleCopy(item.improved, idx)}
-                                                className="inline-flex items-center gap-1 text-xs text-cyan-200 hover:text-white"
+                                                className="inline-flex items-center gap-1 font-mono text-xs text-accent hover:text-accent-hover"
                                             >
                                                 {copiedIdx === idx ? (
                                                     <>
-                                                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                                        <Check className="w-3.5 h-3.5 text-status-pass" />
                                                         <span>Copied</span>
                                                     </>
                                                 ) : (
@@ -190,19 +188,19 @@ export default function ResumeRewriterTab({
                                                 )}
                                             </button>
                                         </div>
-                                        <p className="text-sm text-white font-medium mt-1 leading-relaxed">
+                                        <p className="text-sm text-ink font-medium mt-1 leading-relaxed">
                                             {item.improved}
                                         </p>
                                     </div>
                                 </div>
 
                                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                                    <p className="text-gray-400">{item.why_it_works}</p>
+                                    <p className="text-ink-muted">{item.why_it_works}</p>
                                     <div className="flex flex-wrap gap-1.5">
                                         {(item.added_keywords || []).map((kw, kIdx) => (
                                             <span
                                                 key={kIdx}
-                                                className="px-2 py-0.5 rounded bg-sky-500/15 text-sky-200 border border-sky-500/35"
+                                                className="font-mono px-2 py-0.5 rounded bg-surface text-accent border border-rule"
                                             >
                                                 +{kw}
                                             </span>

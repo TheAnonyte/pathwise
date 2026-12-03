@@ -9,7 +9,6 @@ import {
     Check,
     CheckCircle2,
     ChevronDown,
-    ChevronUp,
     Compass,
     Copy,
     Crown,
@@ -283,7 +282,7 @@ export default function Dashboard({
 
     const handleExportMarkdown = () => {
         const lines = [
-            `# Pathwise AI Career Quest — ${targetJobTitle}`,
+            `# Pathwise Career Plan — ${targetJobTitle}`,
             `Rank: Level ${gamification.currentRank.level} (${gamification.currentRank.title}) • ${gamification.totalXp} XP`,
             `Baseline Match Score: ${matchScore}% | Projected Readiness: ${gamification.projectedScore}%`,
             '',
@@ -319,7 +318,7 @@ export default function Dashboard({
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a')
         a.href = url
-        a.download = `pathwise-${(targetJobTitle || 'career-quest').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.md`
+        a.download = `pathwise-${(targetJobTitle || 'career-plan').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.md`
         a.click()
         URL.revokeObjectURL(url)
     }
@@ -333,8 +332,8 @@ export default function Dashboard({
         displayedScore >= 80
             ? 'Strong match — ready for targeted applications'
             : displayedScore >= 60
-                ? 'Solid foundation — clear quests to boost your score'
-                : 'Early stage — complete weekly quests to level up readiness'
+                ? 'Solid foundation — clear milestones to boost readiness'
+                : 'Early stage — follow weekly stages to build momentum'
 
     const tabs = [
         { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -349,40 +348,46 @@ export default function Dashboard({
     ]
 
     return (
-        <div className="min-h-screen bg-grid-pattern pb-28">
+        <div className="min-h-screen bg-paper text-ink pb-28 relative overflow-x-hidden">
+            {/* Subtle Animated Drafting Grid Backdrop */}
+            <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+                <div className="absolute -inset-16 studio-bg-grid opacity-55" />
+            </div>
+
             {/* Floating XP Toast */}
             {xpToast && (
-                <div className="fixed top-20 right-6 z-50 px-4 py-2.5 rounded-xl bg-dark-elevated border border-brand-amber/60 shadow-2xl neon-glow-purple flex items-center gap-2.5 animate-bounce">
-                    <Zap className="w-4 h-4 text-brand-amber" />
-                    <span className="text-xs sm:text-sm font-bold text-amber-300">{xpToast.xpAmount}</span>
-                    <span className="text-xs sm:text-sm text-white">{xpToast.label}</span>
+                <div className="animate-pop-in fixed top-20 right-6 z-50 px-4 py-2.5 rounded-editorial bg-ink text-white border border-ink shadow-lg flex items-center gap-2.5">
+                    <Zap className="w-4 h-4 text-amber-300" />
+                    <span className="font-mono text-xs font-semibold text-amber-300">{xpToast.xpAmount}</span>
+                    <span className="text-xs font-medium">{xpToast.label}</span>
                 </div>
             )}
 
-            {/* Sticky Top Bar */}
-            <header className="sticky top-0 z-30 glass border-b border-dark-border">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            {/* Studio Top Masthead */}
+            <header className="sticky top-0 z-30 bg-surface border-b border-rule">
+                <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                         <Link
                             to="/"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dark-card border border-dark-border text-xs sm:text-sm text-slate-200 hover:border-brand-emerald hover:text-emerald-300 transition-colors"
+                            className="studio-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
                         >
-                            <ArrowLeft className="w-4 h-4" />
-                            <span className="hidden sm:inline">New Quest</span>
+                            <ArrowLeft className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">New Scan</span>
                         </Link>
                         <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                                <h1 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-emerald-400 via-sky-400 to-amber-400 bg-clip-text text-transparent truncate">
-                                    {targetJobTitle || 'Career Quest'}
+                                <span className="w-2 h-2 rounded-full bg-accent flex-shrink-0" aria-hidden="true" />
+                                <h1 className="font-display text-lg sm:text-xl font-bold tracking-[-0.02em] text-ink truncate">
+                                    {targetJobTitle || 'Career Analysis'}
                                 </h1>
                                 {analysisData._isDemo && (
-                                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-brand-amber/15 border border-brand-amber/40 text-amber-300 font-medium">
-                                        Starter Quest
+                                    <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--accent-tint)] border border-accent/30 text-accent font-medium">
+                                        Sample
                                     </span>
                                 )}
                             </div>
-                            <p className="text-xs text-slate-400 hidden sm:block">
-                                Pathwise AI • Gamified Career Intelligence
+                            <p className="font-mono text-[11px] text-ink-muted hidden sm:block">
+                                Pathwise Workbench // Role Readiness &amp; Prep
                             </p>
                         </div>
                     </div>
@@ -391,180 +396,194 @@ export default function Dashboard({
                         <button
                             type="button"
                             onClick={handleExportMarkdown}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-dark-card border border-dark-border text-xs sm:text-sm text-slate-200 hover:border-brand-amber hover:text-white transition-colors"
+                            className="studio-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium"
                         >
-                            <Download className="w-4 h-4 text-brand-amber" />
+                            <Download className="w-3.5 h-3.5 text-ink-muted" />
                             <span className="hidden sm:inline">Export Plan</span>
                         </button>
                         <button
                             type="button"
                             onClick={() => setChatOpen((prev) => !prev)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gradient-to-r from-emerald-500 to-amber-500 text-xs sm:text-sm font-bold text-slate-950 shadow-md hover:opacity-95 transition-opacity"
+                            className="studio-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium"
                         >
-                            <MessageSquare className="w-4 h-4" />
+                            <MessageSquare className="w-3.5 h-3.5" />
                             <span>AI Mentor</span>
                         </button>
                     </div>
                 </div>
             </header>
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-                {/* Gamified Player HUD Banner */}
-                <section className="glass rounded-2xl p-4 sm:p-5 border border-brand-emerald/30 space-y-4">
+            <main className="max-w-7xl mx-auto px-4 sm:px-8 pt-6 space-y-6 relative z-10">
+                {/* Mastery & Progression Ledger */}
+                <section className="reveal-hero studio-panel p-4 sm:p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-3.5">
-                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-amber-500/25 border border-brand-amber/50 flex items-center justify-center flex-shrink-0">
-                                <Crown className="w-6 h-6 text-brand-amber" />
+                            <div className="w-11 h-11 rounded-editorial bg-[var(--accent-tint)] border border-accent/30 flex items-center justify-center flex-shrink-0">
+                                <Crown className="w-5 h-5 text-accent" />
                             </div>
                             <div>
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <span
-                                        className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${gamification.currentRank.badgeBg} ${gamification.currentRank.color}`}
-                                    >
-                                        LVL {gamification.currentRank.level} • {gamification.currentRank.title}
+                                    <span className="font-mono text-xs font-semibold px-2.5 py-0.5 rounded bg-ink text-white">
+                                        LVL 0{gamification.currentRank.level} // {gamification.currentRank.title}
                                     </span>
-                                    <span className="text-xs font-semibold text-amber-300 flex items-center gap-1">
+                                    <span className="font-mono text-xs font-semibold text-accent flex items-center gap-1">
                                         <Flame className="w-3.5 h-3.5" />
                                         {gamification.totalXp} XP
                                     </span>
                                 </div>
-                                <p className="text-xs text-slate-400 mt-1">
+                                <p className="text-xs text-ink-muted mt-1">
                                     {gamification.nextRank
-                                        ? `${gamification.xpToNext} XP to reach Level ${gamification.nextRank.level} (${gamification.nextRank.title})`
-                                        : 'Max Rank Achieved — Offer-Ready Legend!'}
+                                        ? `${gamification.xpToNext} XP to Level 0${gamification.nextRank.level} (${gamification.nextRank.title})`
+                                        : 'Max Rank Achieved — Offer-Ready Legend'}
                                 </p>
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-3">
-                            <button
-                                type="button"
-                                onClick={() => setShowBadges((prev) => !prev)}
-                                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-dark-card border border-dark-border text-xs font-medium text-slate-200 hover:border-brand-amber transition-colors"
-                            >
-                                <Trophy className="w-4 h-4 text-brand-amber" />
-                                <span>
-                                    Badges ({gamification.unlockedBadges.size}/{BADGE_DEFINITIONS.length})
-                                </span>
-                                {showBadges ? (
-                                    <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
-                                ) : (
-                                    <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-                                )}
-                            </button>
-                        </div>
+                        <button
+                            type="button"
+                            aria-expanded={showBadges}
+                            onClick={() => setShowBadges((prev) => !prev)}
+                            className="studio-btn-secondary inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium"
+                        >
+                            <Trophy className="w-3.5 h-3.5 text-status-warn" />
+                            <span>
+                                Badges ({gamification.unlockedBadges.size}/{BADGE_DEFINITIONS.length})
+                            </span>
+                            <ChevronDown
+                                className={`w-3.5 h-3.5 text-ink-muted transition-transform duration-300 ${
+                                    showBadges ? 'rotate-180' : ''
+                                }`}
+                            />
+                        </button>
                     </div>
 
-                    {/* XP Progress Bar */}
-                    <div className="h-2 w-full bg-dark-bg rounded-full overflow-hidden border border-dark-border/60">
+                    {/* XP Progress Rule */}
+                    <div className="h-1.5 w-full bg-surface-muted rounded-full overflow-hidden">
                         <div
-                            className="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-amber-400 rounded-full transition-all duration-700"
+                            className="h-full bg-accent rounded-full transition-all duration-700"
                             style={{ width: `${gamification.levelProgressPct}%` }}
                         />
                     </div>
 
-                    {/* Expandable Trophy Badges Grid */}
-                    {showBadges && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-2 border-t border-dark-border/70">
-                            {BADGE_DEFINITIONS.map((badge) => {
-                                const unlocked = gamification.unlockedBadges.has(badge.id)
-                                return (
-                                    <div
-                                        key={badge.id}
-                                        className={`p-3 rounded-xl border flex items-start gap-3 ${
-                                            unlocked
-                                                ? 'bg-emerald-950/30 border-brand-emerald/45'
-                                                : 'bg-dark-bg/70 border-dark-border opacity-60'
-                                        }`}
-                                    >
+                    {/* Smooth Accordion Trophy Badges */}
+                    <div className="accordion-content" data-open={showBadges}>
+                        <div className="accordion-inner">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-3 border-t border-rule">
+                                {BADGE_DEFINITIONS.map((badge) => {
+                                    const unlocked = gamification.unlockedBadges.has(badge.id)
+                                    return (
                                         <div
-                                            className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                                            key={badge.id}
+                                            className={`p-3 rounded-editorial border flex items-start gap-2.5 transition-colors ${
                                                 unlocked
-                                                    ? 'bg-brand-amber/20 text-brand-amber'
-                                                    : 'bg-dark-card text-slate-500'
+                                                    ? 'bg-[var(--status-pass-bg)] border-status-pass/35'
+                                                    : 'bg-paper border-rule opacity-65'
                                             }`}
                                         >
-                                            {unlocked ? (
-                                                <Shield className="w-4 h-4" />
-                                            ) : (
-                                                <Lock className="w-4 h-4" />
-                                            )}
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                            <div className="flex items-center justify-between gap-2">
-                                                <span className="text-xs font-semibold text-white truncate">
-                                                    {badge.name}
-                                                </span>
-                                                <span className="text-[10px] font-semibold text-amber-300">
-                                                    {badge.xpHint}
-                                                </span>
+                                            <div
+                                                className={`w-7 h-7 rounded flex items-center justify-center flex-shrink-0 ${
+                                                    unlocked
+                                                        ? 'bg-status-pass text-white'
+                                                        : 'bg-surface-muted text-ink-muted'
+                                                }`}
+                                            >
+                                                {unlocked ? (
+                                                    <Shield className="w-3.5 h-3.5" />
+                                                ) : (
+                                                    <Lock className="w-3.5 h-3.5" />
+                                                )}
                                             </div>
-                                            <p className="text-[11px] text-slate-400 mt-0.5">{badge.description}</p>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center justify-between gap-1.5">
+                                                    <span className="text-xs font-semibold text-ink truncate">
+                                                        {badge.name}
+                                                    </span>
+                                                    <span className="font-mono text-[10px] font-semibold text-accent">
+                                                        {badge.xpHint}
+                                                    </span>
+                                                </div>
+                                                <p className="text-[11px] text-ink-muted mt-0.5 leading-snug">
+                                                    {badge.description}
+                                                </p>
+                                            </div>
                                         </div>
-                                    </div>
-                                )
-                            })}
+                                    )
+                                })}
+                            </div>
                         </div>
-                    )}
+                    </div>
                 </section>
 
-                {/* KPI Bento Strip */}
-                <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div className="glass rounded-xl p-4">
-                        <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
-                            <span>Projected Readiness</span>
-                            <Target className="w-4 h-4 text-brand-emerald" />
+                {/* KPI Ledger Strip */}
+                <section className="reveal-hero reveal-delay-1 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div className="studio-panel p-4">
+                        <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-1.5">
+                            <span>Readiness</span>
+                            <Target className="w-4 h-4 text-accent" />
                         </div>
                         <div className="flex items-baseline gap-2">
-                            <span className="text-2xl sm:text-3xl font-bold text-white">{displayedScore}%</span>
+                            <span className="font-display text-2xl sm:text-3xl font-bold text-ink">
+                                {displayedScore}%
+                            </span>
                             {gamification.scoreBoost > 0 && (
-                                <span className="text-xs font-semibold text-emerald-400">
-                                    +{gamification.scoreBoost}% boost
+                                <span className="font-mono text-xs font-semibold text-status-pass">
+                                    +{gamification.scoreBoost}%
                                 </span>
                             )}
                         </div>
-                        <div className="mt-2 h-1.5 w-full bg-dark-bg rounded-full overflow-hidden">
+                        <div className="mt-2.5 h-1.5 w-full bg-surface-muted rounded-full overflow-hidden">
                             <div
-                                className="h-full bg-gradient-to-r from-emerald-400 to-amber-400 rounded-full transition-all duration-700"
+                                className="h-full bg-accent rounded-full transition-all duration-700"
                                 style={{ width: `${displayedScore}%` }}
                             />
                         </div>
                     </div>
 
-                    <div className="glass rounded-xl p-4">
-                        <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                    <div className="studio-panel p-4">
+                        <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-1.5">
                             <span>Verified Skills</span>
-                            <Award className="w-4 h-4 text-emerald-400" />
+                            <Award className="w-4 h-4 text-status-pass" />
                         </div>
-                        <div className="text-2xl sm:text-3xl font-bold text-white">{currentSkills.length}</div>
-                        <p className="text-xs text-slate-400 mt-1">Baseline scan: {matchScore}%</p>
-                    </div>
-
-                    <div className="glass rounded-xl p-4">
-                        <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
-                            <span>Skill Quests</span>
-                            <AlertTriangle className="w-4 h-4 text-brand-amber" />
+                        <div className="font-display text-2xl sm:text-3xl font-bold text-ink">
+                            {currentSkills.length}
                         </div>
-                        <div className="text-2xl sm:text-3xl font-bold text-white">{missingSkills.length}</div>
-                        <p className="text-xs text-amber-300 mt-1">
-                            {gapStats.Critical} Boss-level gaps
+                        <p className="font-mono text-[11px] text-ink-muted mt-1">
+                            Baseline scan: {matchScore}%
                         </p>
                     </div>
 
-                    <div className="glass rounded-xl p-4">
-                        <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
-                            <span>Quest Completion</span>
-                            <CheckCircle2 className="w-4 h-4 text-brand-sky" />
+                    <div className="studio-panel p-4">
+                        <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-1.5">
+                            <span>Skill Gaps</span>
+                            <AlertTriangle className="w-4 h-4 text-status-warn" />
                         </div>
-                        <div className="text-2xl sm:text-3xl font-bold text-white">{progressPercent}%</div>
-                        <p className="text-xs text-slate-400 mt-1">
+                        <div className="font-display text-2xl sm:text-3xl font-bold text-ink">
+                            {missingSkills.length}
+                        </div>
+                        <p className="font-mono text-[11px] text-status-warn mt-1">
+                            {gapStats.Critical} Critical priority
+                        </p>
+                    </div>
+
+                    <div className="studio-panel p-4">
+                        <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-1.5">
+                            <span>Quests Done</span>
+                            <CheckCircle2 className="w-4 h-4 text-accent" />
+                        </div>
+                        <div className="font-display text-2xl sm:text-3xl font-bold text-ink">
+                            {progressPercent}%
+                        </div>
+                        <p className="font-mono text-[11px] text-ink-muted mt-1">
                             {gamification.completedMilestones}/{gamification.totalMilestones} milestones
                         </p>
                     </div>
                 </section>
 
                 {/* Tab Navigation */}
-                <nav className="flex items-center gap-2 overflow-x-auto pb-1" aria-label="Dashboard sections">
+                <nav
+                    className="flex items-center gap-1.5 overflow-x-auto border-b border-rule pb-px"
+                    aria-label="Dashboard sections"
+                >
                     {tabs.map((tab) => {
                         const Icon = tab.icon
                         const isActive = activeTab === tab.id
@@ -573,14 +592,20 @@ export default function Dashboard({
                                 key={tab.id}
                                 type="button"
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all ${
+                                className={`relative inline-flex items-center gap-2 px-3.5 py-2.5 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
                                     isActive
-                                        ? 'bg-gradient-to-r from-emerald-500/20 to-amber-500/20 border border-brand-emerald/60 text-white shadow-sm'
-                                        : 'bg-dark-card/85 border border-dark-border text-slate-400 hover:text-white hover:border-slate-600'
+                                        ? 'text-accent font-semibold'
+                                        : 'text-ink-muted hover:text-ink'
                                 }`}
                             >
-                                <Icon className={`w-4 h-4 ${isActive ? 'text-brand-emerald' : ''}`} />
+                                <Icon className="w-4 h-4" />
                                 <span>{tab.label}</span>
+                                <span
+                                    aria-hidden="true"
+                                    className={`absolute bottom-0 left-0 right-0 h-0.5 bg-accent transition-transform duration-200 origin-left ${
+                                        isActive ? 'scale-x-100' : 'scale-x-0'
+                                    }`}
+                                />
                             </button>
                         )
                     })}
@@ -588,15 +613,17 @@ export default function Dashboard({
 
                 {/* TAB 1: OVERVIEW */}
                 {activeTab === 'overview' && (
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                        {/* Left Column: Match Gauge + Gap Distribution */}
+                    <div className="animate-pop-in grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        {/* Left Column (5 cols): Readiness Gauge + Breakdown */}
                         <div className="lg:col-span-5 space-y-6">
-                            <div className="glass rounded-2xl p-6">
+                            <div className="studio-panel p-6">
                                 <div className="flex items-center justify-between mb-4">
-                                    <h2 className="text-lg font-semibold text-white">Readiness Meter</h2>
+                                    <h2 className="font-display text-lg font-bold text-ink">
+                                        Readiness Meter
+                                    </h2>
                                     {gamification.scoreBoost > 0 && (
-                                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
-                                            Baseline {matchScore}% → {displayedScore}%
+                                        <span className="font-mono text-[11px] px-2.5 py-0.5 rounded bg-[var(--status-pass-bg)] text-status-pass border border-status-pass/30">
+                                            {matchScore}% → {displayedScore}%
                                         </span>
                                     )}
                                 </div>
@@ -607,16 +634,15 @@ export default function Dashboard({
                                                 cx="96"
                                                 cy="96"
                                                 r={radius}
-                                                stroke="currentColor"
+                                                stroke="#E9ECF1"
                                                 strokeWidth="12"
                                                 fill="none"
-                                                className="text-dark-border"
                                             />
                                             <circle
                                                 cx="96"
                                                 cy="96"
                                                 r={radius}
-                                                stroke="url(#matchGradient)"
+                                                stroke="#0047FF"
                                                 strokeWidth="12"
                                                 fill="none"
                                                 strokeDasharray={circumference}
@@ -624,46 +650,43 @@ export default function Dashboard({
                                                 className="transition-all duration-1000 ease-out"
                                                 strokeLinecap="round"
                                             />
-                                            <defs>
-                                                <linearGradient id="matchGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                                    <stop offset="0%" stopColor="#10b981" />
-                                                    <stop offset="55%" stopColor="#38bdf8" />
-                                                    <stop offset="100%" stopColor="#f59e0b" />
-                                                </linearGradient>
-                                            </defs>
                                         </svg>
                                         <div className="absolute inset-0 flex items-center justify-center flex-col">
-                                            <span className="text-5xl font-extrabold text-white">{displayedScore}%</span>
-                                            <span className="text-xs uppercase tracking-wider text-slate-400 mt-1">
+                                            <span className="font-display text-5xl font-bold text-ink">
+                                                {displayedScore}%
+                                            </span>
+                                            <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted mt-1">
                                                 {gamification.scoreBoost > 0 ? 'Projected Fit' : 'Role Match'}
                                             </span>
                                         </div>
                                     </div>
-                                    <p className="text-center text-slate-300 mt-4 text-sm">{readinessText}</p>
+                                    <p className="text-center text-ink-muted mt-4 text-sm">{readinessText}</p>
                                 </div>
                             </div>
 
-                            <div className="glass rounded-2xl p-6">
-                                <h2 className="text-lg font-semibold text-white mb-4">Gap Priority Breakdown</h2>
+                            <div className="studio-panel p-6">
+                                <h2 className="font-display text-lg font-bold text-ink mb-4">
+                                    Gap Priority Breakdown
+                                </h2>
                                 <div className="space-y-4">
                                     {[
                                         {
-                                            label: 'Critical (Boss Quests)',
+                                            label: 'Critical',
                                             count: gapStats.Critical,
-                                            barClass: 'bg-amber-400',
-                                            badgeClass: 'text-amber-300',
+                                            barClass: 'bg-status-warn',
+                                            textClass: 'text-status-warn',
                                         },
                                         {
-                                            label: 'Important (Core Skills)',
+                                            label: 'Important',
                                             count: gapStats.Important,
-                                            barClass: 'bg-sky-400',
-                                            badgeClass: 'text-sky-300',
+                                            barClass: 'bg-accent',
+                                            textClass: 'text-accent',
                                         },
                                         {
-                                            label: 'Nice-to-have (Bonus)',
+                                            label: 'Nice-to-have',
                                             count: gapStats['Nice-to-have'],
-                                            barClass: 'bg-emerald-400',
-                                            badgeClass: 'text-emerald-300',
+                                            barClass: 'bg-status-pass',
+                                            textClass: 'text-status-pass',
                                         },
                                     ].map((item) => {
                                         const pct =
@@ -672,15 +695,15 @@ export default function Dashboard({
                                                 : 0
                                         return (
                                             <div key={item.label}>
-                                                <div className="flex items-center justify-between text-xs mb-1.5">
-                                                    <span className={`font-medium ${item.badgeClass}`}>
+                                                <div className="flex items-center justify-between font-mono text-xs mb-1.5">
+                                                    <span className={`font-semibold ${item.textClass}`}>
                                                         {item.label}
                                                     </span>
-                                                    <span className="text-slate-300">
+                                                    <span className="text-ink-muted">
                                                         {item.count} ({pct}%)
                                                     </span>
                                                 </div>
-                                                <div className="h-2 w-full bg-dark-bg rounded-full overflow-hidden">
+                                                <div className="h-2 w-full bg-surface-muted rounded-full overflow-hidden">
                                                     <div
                                                         className={`h-full ${item.barClass} rounded-full transition-all duration-700`}
                                                         style={{ width: `${pct}%` }}
@@ -693,47 +716,53 @@ export default function Dashboard({
                             </div>
                         </div>
 
-                        {/* Right Column: Current Skills + Filterable Skill Gaps */}
+                        {/* Right Column (7 cols): Verified Skills + Priority Gaps */}
                         <div className="lg:col-span-7 space-y-6">
-                            <div className="glass rounded-2xl p-6">
+                            <div className="studio-panel p-6">
                                 <div className="flex items-center justify-between mb-4">
-                                    <h2 className="text-lg font-semibold text-white">Unlocked Arsenal (Current Skills)</h2>
-                                    <span className="text-xs text-slate-400">{currentSkills.length} detected</span>
+                                    <h2 className="font-display text-lg font-bold text-ink">
+                                        Verified Skills
+                                    </h2>
+                                    <span className="font-mono text-xs text-ink-muted">
+                                        {currentSkills.length} detected
+                                    </span>
                                 </div>
                                 <div className="flex flex-wrap gap-2">
                                     {currentSkills.length > 0 ? (
                                         currentSkills.map((skill, index) => (
                                             <div
                                                 key={index}
-                                                className="px-3.5 py-1.5 bg-emerald-500/10 border border-brand-emerald/35 rounded-full text-sm inline-flex items-center gap-2"
+                                                className="px-3 py-1.5 bg-paper border border-rule rounded-editorial text-sm inline-flex items-center gap-2"
                                             >
-                                                <span className="text-white font-medium">{skill.name}</span>
+                                                <span className="text-ink font-medium">{skill.name}</span>
                                                 {skill.proficiency && (
-                                                    <span className="text-xs text-emerald-200 bg-dark-bg/80 px-2 py-0.5 rounded-full">
+                                                    <span className="font-mono text-[11px] text-ink-muted bg-surface px-1.5 py-0.5 rounded border border-rule">
                                                         {skill.proficiency}
                                                     </span>
                                                 )}
                                             </div>
                                         ))
                                     ) : (
-                                        <p className="text-slate-400 text-sm">No skills identified.</p>
+                                        <p className="text-ink-muted text-sm">No skills identified.</p>
                                     )}
                                 </div>
                             </div>
 
-                            <div className="glass rounded-2xl p-6">
+                            <div className="studio-panel p-6">
                                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                                    <h2 className="text-lg font-semibold text-white">Target Skill Gaps</h2>
+                                    <h2 className="font-display text-lg font-bold text-ink">
+                                        Priority Skill Gaps
+                                    </h2>
                                     <div className="flex flex-wrap gap-1.5">
                                         {['All', 'Critical', 'Important', 'Nice-to-have'].map((filter) => (
                                             <button
                                                 key={filter}
                                                 type="button"
                                                 onClick={() => setGapFilter(filter)}
-                                                className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${
+                                                className={`font-mono text-[11px] px-2.5 py-1 rounded border transition-colors ${
                                                     gapFilter === filter
-                                                        ? 'bg-brand-emerald/20 border-brand-emerald text-emerald-300 font-medium'
-                                                        : 'bg-dark-card border-dark-border text-slate-400 hover:text-white'
+                                                        ? 'bg-ink border-ink text-white font-medium'
+                                                        : 'bg-paper border-rule text-ink-muted hover:text-ink'
                                                 }`}
                                             >
                                                 {filter}
@@ -747,32 +776,32 @@ export default function Dashboard({
                                         filteredMissingSkills.map((skill, index) => (
                                             <div
                                                 key={index}
-                                                className="p-4 bg-dark-card/90 rounded-xl border border-dark-border border-l-4"
+                                                className="p-4 bg-paper rounded-editorial border border-rule border-l-4"
                                                 style={{
                                                     borderLeftColor:
                                                         skill.importance === 'Critical'
-                                                            ? '#f59e0b'
+                                                            ? '#A15C07'
                                                             : skill.importance === 'Important'
-                                                                ? '#38bdf8'
-                                                                : '#10b981',
+                                                                ? '#0047FF'
+                                                                : '#0F6B46',
                                                 }}
                                             >
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div className="flex-1">
-                                                        <h3 className="font-semibold text-white text-sm sm:text-base">
+                                                        <h3 className="font-semibold text-ink text-sm sm:text-base">
                                                             {skill.name}
                                                         </h3>
-                                                        <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                                                        <p className="text-xs sm:text-sm text-ink-muted mt-1 leading-relaxed">
                                                             {skill.reason}
                                                         </p>
                                                     </div>
                                                     <span
-                                                        className={`text-xs px-2.5 py-1 rounded-full font-medium flex-shrink-0 ${
+                                                        className={`font-mono text-[11px] px-2.5 py-0.5 rounded font-medium flex-shrink-0 border ${
                                                             skill.importance === 'Critical'
-                                                                ? 'bg-amber-950/80 text-amber-300 border border-amber-500/40'
+                                                                ? 'bg-[var(--status-warn-bg)] text-status-warn border-status-warn/30'
                                                                 : skill.importance === 'Important'
-                                                                    ? 'bg-sky-950/80 text-sky-200 border border-sky-500/40'
-                                                                    : 'bg-emerald-950/80 text-emerald-200 border border-emerald-500/40'
+                                                                    ? 'bg-[var(--accent-tint)] text-accent border-accent/30'
+                                                                    : 'bg-[var(--status-pass-bg)] text-status-pass border-status-pass/30'
                                                         }`}
                                                     >
                                                         {skill.importance}
@@ -781,7 +810,7 @@ export default function Dashboard({
                                             </div>
                                         ))
                                     ) : (
-                                        <p className="text-slate-400 text-sm">No skill gaps match this filter.</p>
+                                        <p className="text-ink-muted text-sm">No skill gaps match this filter.</p>
                                     )}
                                 </div>
                             </div>
@@ -789,26 +818,28 @@ export default function Dashboard({
                     </div>
                 )}
 
-                {/* TAB 2: GAMIFIED QUEST ROADMAP */}
+                {/* TAB 2: QUEST ROADMAP */}
                 {activeTab === 'roadmap' && (
-                    <div className="glass rounded-2xl p-6 space-y-6">
-                        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-dark-border">
+                    <div className="animate-pop-in studio-panel p-6 space-y-6">
+                        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-rule">
                             <div>
-                                <h2 className="text-xl font-semibold text-white">Career Quest Stages</h2>
-                                <p className="text-sm text-slate-400 mt-0.5">
-                                    Earn <span className="text-amber-300 font-semibold">+25 XP</span> per milestone and{' '}
-                                    <span className="text-emerald-300 font-semibold">+75 XP bonus</span> for clearing a full stage.
+                                <h2 className="font-display text-xl font-bold text-ink">
+                                    Career Quest Stages
+                                </h2>
+                                <p className="text-sm text-ink-muted mt-0.5">
+                                    Earn <span className="font-mono font-semibold text-accent">+25 XP</span> per milestone and{' '}
+                                    <span className="font-mono font-semibold text-status-pass">+75 XP bonus</span> when a stage reaches 100%.
                                 </p>
                             </div>
                             <div className="flex items-center gap-3">
-                                <span className="text-sm font-medium text-emerald-300">
+                                <span className="font-mono text-xs font-semibold text-accent">
                                     {gamification.completedMilestones}/{gamification.totalMilestones} cleared ({progressPercent}%)
                                 </span>
                                 {gamification.completedMilestones > 0 && (
                                     <button
                                         type="button"
                                         onClick={resetRoadmapProgress}
-                                        className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-dark-card border border-dark-border text-slate-300 hover:text-white hover:border-slate-500 transition-colors"
+                                        className="studio-btn-secondary inline-flex items-center gap-1 text-xs px-3 py-1.5"
                                     >
                                         <RotateCcw className="w-3.5 h-3.5" />
                                         <span>Reset</span>
@@ -817,9 +848,9 @@ export default function Dashboard({
                             </div>
                         </div>
 
-                        <div className="h-2.5 w-full bg-dark-bg rounded-full overflow-hidden">
+                        <div className="h-2 w-full bg-surface-muted rounded-full overflow-hidden">
                             <div
-                                className="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-amber-400 rounded-full transition-all duration-500"
+                                className="h-full bg-accent rounded-full transition-all duration-500"
                                 style={{ width: `${progressPercent}%` }}
                             />
                         </div>
@@ -837,121 +868,124 @@ export default function Dashboard({
                                     return (
                                         <div
                                             key={wIdx}
-                                            className={`rounded-xl bg-dark-card/90 border transition-colors ${
+                                            className={`rounded-editorial border transition-colors ${
                                                 weekComplete
-                                                    ? 'border-brand-emerald/60'
-                                                    : 'border-dark-border hover:border-brand-emerald/45'
+                                                    ? 'bg-[var(--status-pass-bg)]/40 border-status-pass/45'
+                                                    : 'bg-paper border-rule'
                                             }`}
                                         >
                                             <button
                                                 type="button"
+                                                aria-expanded={!isCollapsed}
                                                 onClick={() => toggleWeekCollapse(wIdx)}
                                                 className="w-full p-4 sm:p-5 flex items-center justify-between gap-4 text-left"
                                             >
                                                 <div className="flex items-center gap-3.5 min-w-0">
                                                     <div
-                                                        className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0 ${
+                                                        className={`w-10 h-10 rounded-editorial flex items-center justify-center font-mono font-bold text-xs flex-shrink-0 ${
                                                             weekComplete
-                                                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50'
-                                                                : 'bg-gradient-to-br from-emerald-500 to-amber-500 text-slate-950'
+                                                                ? 'bg-status-pass text-white'
+                                                                : 'bg-ink text-white'
                                                         }`}
                                                     >
-                                                        {weekComplete ? <Check className="w-5 h-5" /> : `S${week.week}`}
+                                                        {weekComplete ? <Check className="w-4 h-4" /> : `S0${week.week}`}
                                                     </div>
                                                     <div className="min-w-0">
                                                         <div className="flex flex-wrap items-center gap-2">
-                                                            <h3 className="font-semibold text-base sm:text-lg text-white truncate">
+                                                            <h3 className="font-semibold text-base sm:text-lg text-ink truncate">
                                                                 Stage {week.week}: {week.focus}
                                                             </h3>
                                                             <span
-                                                                className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${
+                                                                className={`font-mono text-[11px] px-2 py-0.5 rounded font-medium ${
                                                                     weekComplete
-                                                                        ? 'bg-emerald-500/20 text-emerald-300'
-                                                                        : 'bg-amber-500/15 text-amber-300'
+                                                                        ? 'bg-status-pass/15 text-status-pass'
+                                                                        : 'bg-[var(--accent-tint)] text-accent'
                                                                 }`}
                                                             >
-                                                                {weekComplete ? 'Stage Cleared ✓' : '+75 XP Clear Bonus'}
+                                                                {weekComplete ? 'Cleared ✓' : '+75 XP Bonus'}
                                                             </span>
                                                         </div>
-                                                        <p className="text-xs text-slate-400">
+                                                        <p className="font-mono text-xs text-ink-muted mt-0.5">
                                                             {weekDoneCount} of {topics.length} milestones completed
                                                         </p>
                                                     </div>
                                                 </div>
-                                                {isCollapsed ? (
-                                                    <ChevronDown className="w-5 h-5 text-slate-400 flex-shrink-0" />
-                                                ) : (
-                                                    <ChevronUp className="w-5 h-5 text-slate-400 flex-shrink-0" />
-                                                )}
+                                                <ChevronDown
+                                                    className={`w-5 h-5 text-ink-muted flex-shrink-0 transition-transform duration-300 ${
+                                                        isCollapsed ? '' : 'rotate-180'
+                                                    }`}
+                                                />
                                             </button>
 
-                                            {!isCollapsed && (
-                                                <div className="px-4 sm:px-5 pb-5 pt-1 border-t border-dark-border/60 space-y-4">
-                                                    <ul className="space-y-2 pt-2">
-                                                        {topics.map((topic, tIdx) => {
-                                                            const checked = Boolean(completedTopics[`${wIdx}-${tIdx}`])
-                                                            return (
-                                                                <li key={tIdx}>
-                                                                    <label className="flex items-start justify-between gap-3 p-2.5 rounded-lg hover:bg-white/5 cursor-pointer transition-colors">
-                                                                        <div className="flex items-start gap-3">
-                                                                            <input
-                                                                                type="checkbox"
-                                                                                checked={checked}
-                                                                                onChange={() => toggleTopic(wIdx, tIdx)}
-                                                                                className="mt-0.5 h-4 w-4 rounded border-dark-border bg-dark-bg text-emerald-500 focus:ring-emerald-500 cursor-pointer"
-                                                                            />
+                                            <div className="accordion-content" data-open={!isCollapsed}>
+                                                <div className="accordion-inner">
+                                                    <div className="px-4 sm:px-5 pb-5 pt-1 border-t border-rule space-y-4">
+                                                        <ul className="space-y-1.5 pt-2">
+                                                            {topics.map((topic, tIdx) => {
+                                                                const checked = Boolean(completedTopics[`${wIdx}-${tIdx}`])
+                                                                return (
+                                                                    <li key={tIdx}>
+                                                                        <label className="flex items-start justify-between gap-3 p-2.5 rounded-editorial hover:bg-surface cursor-pointer transition-colors">
+                                                                            <div className="flex items-start gap-3">
+                                                                                <input
+                                                                                    type="checkbox"
+                                                                                    checked={checked}
+                                                                                    onChange={() => toggleTopic(wIdx, tIdx)}
+                                                                                    className="mt-0.5 h-4 w-4 rounded border-rule text-accent focus:ring-accent cursor-pointer"
+                                                                                />
+                                                                                <span
+                                                                                    className={`text-sm leading-relaxed ${
+                                                                                        checked
+                                                                                            ? 'line-through text-ink-muted'
+                                                                                            : 'text-ink'
+                                                                                    }`}
+                                                                                >
+                                                                                    {topic}
+                                                                                </span>
+                                                                            </div>
                                                                             <span
-                                                                                className={`text-sm leading-relaxed ${
-                                                                                    checked
-                                                                                        ? 'line-through text-slate-500'
-                                                                                        : 'text-slate-200'
+                                                                                className={`font-mono text-[11px] font-semibold flex-shrink-0 ${
+                                                                                    checked ? 'text-status-pass' : 'text-accent'
                                                                                 }`}
                                                                             >
-                                                                                {topic}
+                                                                                {checked ? 'Earned' : '+25 XP'}
                                                                             </span>
-                                                                        </div>
-                                                                        <span
-                                                                            className={`text-[11px] font-semibold flex-shrink-0 ${
-                                                                                checked ? 'text-emerald-400' : 'text-amber-300/80'
-                                                                            }`}
-                                                                        >
-                                                                            {checked ? 'Earned' : '+25 XP'}
-                                                                        </span>
-                                                                    </label>
-                                                                </li>
-                                                            )
-                                                        })}
-                                                    </ul>
+                                                                        </label>
+                                                                    </li>
+                                                                )
+                                                            })}
+                                                        </ul>
 
-                                                    {week.resources && week.resources.length > 0 && (
-                                                        <div className="pt-3 border-t border-dark-border/60">
-                                                            <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-2">
-                                                                <BookOpen className="w-3.5 h-3.5 text-brand-sky" />
-                                                                <span>Quest Resources</span>
+                                                        {week.resources && week.resources.length > 0 && (
+                                                            <div className="pt-3 border-t border-rule">
+                                                                <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-2">
+                                                                    <BookOpen className="w-3.5 h-3.5 text-accent" />
+                                                                    <span>Resources</span>
+                                                                </div>
+                                                                <div className="flex flex-wrap gap-2">
+                                                                    {week.resources.map((resource, resIndex) => (
+                                                                        <a
+                                                                            key={resIndex}
+                                                                            href={getResourceHref(resource)}
+                                                                            target="_blank"
+                                                                            rel="noopener noreferrer"
+                                                                            className="font-mono text-xs px-3 py-1.5 bg-surface text-accent border border-rule rounded-editorial hover:border-accent transition-colors inline-flex items-center gap-1.5"
+                                                                        >
+                                                                            <span>{getResourceLabel(resource)}</span>
+                                                                            <ExternalLink className="w-3 h-3" />
+                                                                        </a>
+                                                                    ))}
+                                                                </div>
                                                             </div>
-                                                            <div className="flex flex-wrap gap-2">
-                                                                {week.resources.map((resource, resIndex) => (
-                                                                    <a
-                                                                        key={resIndex}
-                                                                        href={getResourceHref(resource)}
-                                                                        target="_blank"
-                                                                        rel="noopener noreferrer"
-                                                                        className="text-xs px-3 py-1.5 bg-sky-500/15 text-sky-200 border border-sky-500/35 rounded-full hover:bg-sky-500/25 transition-colors inline-flex items-center gap-1.5"
-                                                                    >
-                                                                        <span>{getResourceLabel(resource)}</span>
-                                                                        <ExternalLink className="w-3 h-3" />
-                                                                    </a>
-                                                                ))}
-                                                            </div>
-                                                        </div>
-                                                    )}
+                                                        )}
+                                                    </div>
                                                 </div>
-                                            )}
+                                            </div>
                                         </div>
                                     )
                                 })
                             ) : (
-                                <p className="text-slate-400 text-sm">No roadmap available.</p>
+                                <p className="text-ink-muted text-sm">No roadmap available.</p>
                             )}
                         </div>
                     </div>
@@ -959,14 +993,14 @@ export default function Dashboard({
 
                 {/* TAB 3: PROJECT BLUEPRINTS */}
                 {activeTab === 'projects' && (
-                    <div className="glass rounded-2xl p-6 space-y-5">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <h2 className="text-xl font-semibold text-white">Portfolio Project Quests</h2>
-                                <p className="text-sm text-slate-400 mt-1">
-                                    Unlock a 1-click architecture blueprint (+35 XP) to start building proof-of-work.
-                                </p>
-                            </div>
+                    <div className="animate-pop-in studio-panel p-6 space-y-5">
+                        <div>
+                            <h2 className="font-display text-xl font-bold text-ink">
+                                Portfolio Project Blueprints
+                            </h2>
+                            <p className="text-sm text-ink-muted mt-1">
+                                Generate a 1-click architecture blueprint (+35 XP) to start building proof-of-work.
+                            </p>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -974,35 +1008,35 @@ export default function Dashboard({
                                 const diff = (project.difficulty || '').toLowerCase()
                                 const diffBadge =
                                     diff === 'beginner'
-                                        ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40'
+                                        ? 'bg-[var(--status-pass-bg)] text-status-pass border-status-pass/30'
                                         : diff === 'advanced'
-                                            ? 'bg-amber-950/80 text-amber-300 border-amber-500/40'
-                                            : 'bg-sky-950/80 text-sky-200 border-sky-500/40'
+                                            ? 'bg-[var(--status-warn-bg)] text-status-warn border-status-warn/30'
+                                            : 'bg-[var(--accent-tint)] text-accent border-accent/30'
 
                                 return (
                                     <div
                                         key={index}
-                                        className="bg-dark-card/90 rounded-xl p-5 border border-dark-border hover:border-brand-emerald/60 transition-colors flex flex-col justify-between gap-4"
+                                        className="bg-paper rounded-editorial p-5 border border-rule hover:border-ink transition-colors flex flex-col justify-between gap-4"
                                     >
                                         <div>
                                             <div className="flex items-start justify-between gap-2 mb-2.5">
-                                                <h3 className="font-semibold text-white text-base leading-snug">
+                                                <h3 className="font-semibold text-ink text-base leading-snug">
                                                     {project.title}
                                                 </h3>
                                                 <span
-                                                    className={`text-[11px] px-2.5 py-0.5 rounded-full border font-medium flex-shrink-0 ${diffBadge}`}
+                                                    className={`font-mono text-[11px] px-2 py-0.5 rounded border font-medium flex-shrink-0 ${diffBadge}`}
                                                 >
                                                     {project.difficulty}
                                                 </span>
                                             </div>
-                                            <p className="text-sm text-slate-300 leading-relaxed mb-4">
+                                            <p className="text-sm text-ink-muted leading-relaxed mb-4">
                                                 {project.description}
                                             </p>
                                             <div className="flex flex-wrap gap-1.5">
                                                 {(project.technologies || []).map((tech, techIndex) => (
                                                     <span
                                                         key={techIndex}
-                                                        className="text-xs px-2.5 py-1 bg-sky-500/15 text-sky-200 border border-sky-500/30 rounded-md"
+                                                        className="font-mono text-[11px] px-2 py-0.5 bg-surface text-ink border border-rule rounded"
                                                     >
                                                         {tech}
                                                     </span>
@@ -1014,11 +1048,11 @@ export default function Dashboard({
                                             <button
                                                 type="button"
                                                 onClick={() => handleCopyProjectBrief(project, index)}
-                                                className="flex-1 py-2 px-3 rounded-lg bg-dark-bg border border-dark-border text-xs font-medium text-slate-200 hover:border-brand-emerald hover:text-emerald-300 transition-colors inline-flex items-center justify-center gap-1.5"
+                                                className="studio-btn-secondary flex-1 py-2 px-3 text-xs font-medium inline-flex items-center justify-center gap-1.5"
                                             >
                                                 {copiedProjectIdx === index ? (
                                                     <>
-                                                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                                        <Check className="w-3.5 h-3.5 text-status-pass" />
                                                         <span>Copied</span>
                                                     </>
                                                 ) : (
@@ -1031,9 +1065,9 @@ export default function Dashboard({
                                             <button
                                                 type="button"
                                                 onClick={() => setSelectedBlueprintProject(project)}
-                                                className="flex-1 py-2 px-3 rounded-lg bg-gradient-to-r from-emerald-500/20 to-amber-500/20 border border-brand-emerald/45 text-xs font-medium text-white hover:border-brand-emerald transition-colors inline-flex items-center justify-center gap-1.5"
+                                                className="studio-btn-primary flex-1 py-2 px-3 text-xs font-medium inline-flex items-center justify-center gap-1.5"
                                             >
-                                                <Layers className="w-3.5 h-3.5 text-brand-amber" />
+                                                <Layers className="w-3.5 h-3.5" />
                                                 <span>Blueprint</span>
                                             </button>
                                         </div>
@@ -1044,42 +1078,50 @@ export default function Dashboard({
                     </div>
                 )}
 
-                {/* TAB 4: ARENA (GRADED MOCK INTERVIEW) */}
+                {/* TAB 4: ARENA */}
                 {activeTab === 'interview' && (
-                    <MockInterviewTab
-                        resumeText={resumeText}
-                        targetJobTitle={targetJobTitle}
-                        onAnswerGraded={handleInterviewGraded}
-                    />
+                    <div className="animate-pop-in">
+                        <MockInterviewTab
+                            resumeText={resumeText}
+                            targetJobTitle={targetJobTitle}
+                            onAnswerGraded={handleInterviewGraded}
+                        />
+                    </div>
                 )}
 
-                {/* TAB 5: ATS FORGE (RESUME REWRITER) */}
+                {/* TAB 5: ATS FORGE */}
                 {activeTab === 'rewriter' && (
-                    <ResumeRewriterTab
-                        resumeText={resumeText}
-                        targetJobTitle={targetJobTitle}
-                        missingSkills={missingSkills}
-                        onRewriteComplete={handleAtsRewriteRun}
-                    />
+                    <div className="animate-pop-in">
+                        <ResumeRewriterTab
+                            resumeText={resumeText}
+                            targetJobTitle={targetJobTitle}
+                            missingSkills={missingSkills}
+                            onRewriteComplete={handleAtsRewriteRun}
+                        />
+                    </div>
                 )}
 
-                {/* TAB 6: ROLE PIVOT */}
-                {activeTab === 'pivot' && (
-                    <RolePivotTab
-                        resumeText={resumeText}
-                        targetJobTitle={targetJobTitle}
-                        onCompareComplete={handleRolePivotRun}
-                    />
-                )}
-
-                {/* TAB 7: ATS CV BUILDER */}
+                {/* TAB 6: ATS CV BUILDER */}
                 {activeTab === 'cv-builder' && (
-                    <ATSResumeBuilder
-                        initialJobTitle={targetJobTitle}
-                        initialResumeText={resumeText}
-                        onCvGenerated={handleCvBuilt}
-                        onAnalyzeGeneratedCV={setAnalysisData ? handleAnalyzeBuiltCv : undefined}
-                    />
+                    <div className="animate-pop-in">
+                        <ATSResumeBuilder
+                            initialJobTitle={targetJobTitle}
+                            initialResumeText={resumeText}
+                            onCvGenerated={handleCvBuilt}
+                            onAnalyzeGeneratedCV={setAnalysisData ? handleAnalyzeBuiltCv : undefined}
+                        />
+                    </div>
+                )}
+
+                {/* TAB 7: ROLE PIVOT */}
+                {activeTab === 'pivot' && (
+                    <div className="animate-pop-in">
+                        <RolePivotTab
+                            resumeText={resumeText}
+                            targetJobTitle={targetJobTitle}
+                            onCompareComplete={handleRolePivotRun}
+                        />
+                    </div>
                 )}
             </main>
 
@@ -1097,9 +1139,9 @@ export default function Dashboard({
                 type="button"
                 onClick={() => setChatOpen((prev) => !prev)}
                 aria-label={chatOpen ? 'Close AI Career Mentor' : 'Open AI Career Mentor'}
-                className="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-br from-emerald-500 to-amber-500 rounded-full shadow-2xl neon-glow-cyan flex items-center justify-center text-slate-950 hover:scale-105 transition-transform z-40"
+                className="studio-btn-primary fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg flex items-center justify-center z-40"
             >
-                <Sparkles className="w-6 h-6" />
+                <Sparkles className="w-5 h-5" />
             </button>
 
             {/* Career Chatbot */}

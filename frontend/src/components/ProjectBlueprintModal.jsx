@@ -62,71 +62,73 @@ export default function ProjectBlueprintModal({
     }
 
     return (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="glass rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden border border-neon-cyan/40 shadow-2xl">
-                <div className="px-6 py-4 bg-dark-card border-b border-dark-border flex items-center justify-between gap-4">
+        <div className="fixed inset-0 z-50 bg-[#0D0E11]/70 flex items-center justify-center p-4">
+            <div className="animate-pop-in studio-panel max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+                <div className="px-6 py-4 bg-paper border-b border-rule flex items-center justify-between gap-4">
                     <div className="min-w-0">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-neon-cyan">
-                            1-Click Project Blueprint
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                            Project Blueprint
                         </span>
-                        <h3 className="text-lg font-bold text-white truncate">{project.title}</h3>
+                        <h3 className="font-display text-lg font-bold text-ink truncate">{project.title}</h3>
                     </div>
                     <button
                         type="button"
                         onClick={onClose}
                         aria-label="Close blueprint modal"
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10"
+                        className="p-1.5 rounded-editorial text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors"
                     >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                <div className="p-6 overflow-y-auto space-y-5">
+                <div className="p-6 overflow-y-auto space-y-5 bg-surface">
                     {loading && (
-                        <div className="py-12 flex flex-col items-center gap-3 text-gray-300">
-                            <Loader2 className="w-7 h-7 animate-spin text-neon-cyan" />
-                            <p className="text-sm">Designing architecture, folder structure &amp; sprint plan...</p>
+                        <div className="py-12 flex flex-col items-center gap-3 text-ink-muted">
+                            <Loader2 className="w-6 h-6 animate-spin text-accent" />
+                            <p className="text-sm">Designing architecture, folder structure, and sprint plan...</p>
                         </div>
                     )}
 
                     {error && (
-                        <div className="flex items-start gap-2.5 bg-red-950/50 border border-red-500/60 text-red-200 px-4 py-3 rounded-xl text-sm">
-                            <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+                        <div role="alert" className="flex items-start gap-2.5 bg-[var(--status-warn-bg)] border border-status-warn/40 border-l-4 border-l-status-warn text-ink px-4 py-3 rounded-editorial text-sm">
+                            <AlertCircle className="w-4 h-4 text-status-warn flex-shrink-0 mt-0.5" />
                             <span>{error}</span>
                         </div>
                     )}
 
                     {blueprint && (
                         <>
-                            <div className="p-4 rounded-xl bg-dark-card border border-dark-border space-y-1.5">
-                                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-neon-cyan">
+                            <div className="p-4 rounded-editorial bg-paper border border-rule space-y-1.5">
+                                <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
                                     <Layers className="w-3.5 h-3.5" />
                                     <span>Architecture Summary</span>
                                 </div>
-                                <p className="text-sm text-gray-200 leading-relaxed">
+                                <p className="text-sm text-ink leading-relaxed">
                                     {blueprint.architecture_summary}
                                 </p>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="p-4 rounded-xl bg-dark-card border border-dark-border space-y-2">
-                                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-purple-300">
-                                        <FolderTree className="w-3.5 h-3.5" />
+                                <div className="p-4 rounded-editorial bg-paper border border-rule space-y-2">
+                                    <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink">
+                                        <FolderTree className="w-3.5 h-3.5 text-accent" />
                                         <span>Folder Structure</span>
                                     </div>
-                                    <pre className="text-xs text-cyan-200 bg-dark-bg p-3 rounded-lg overflow-x-auto leading-relaxed">
+                                    <pre className="font-mono text-xs text-ink bg-surface border border-rule p-3 rounded-editorial overflow-x-auto leading-relaxed">
                                         {(blueprint.folder_structure || []).join('\n')}
                                     </pre>
                                 </div>
 
-                                <div className="p-4 rounded-xl bg-dark-card border border-dark-border space-y-2">
-                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-pink-300">
+                                <div className="p-4 rounded-editorial bg-paper border border-rule space-y-2">
+                                    <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink">
                                         2-Week Sprint Plan
                                     </h4>
-                                    <ul className="space-y-2 text-xs sm:text-sm text-gray-200">
+                                    <ul className="space-y-2 text-xs sm:text-sm text-ink">
                                         {(blueprint.sprint_plan || []).map((step, idx) => (
                                             <li key={idx} className="flex items-start gap-2">
-                                                <span className="text-neon-pink font-bold">{idx + 1}.</span>
+                                                <span className="font-mono text-xs text-accent font-bold">
+                                                    0{idx + 1}
+                                                </span>
                                                 <span>{step}</span>
                                             </li>
                                         ))}
@@ -134,33 +136,33 @@ export default function ProjectBlueprintModal({
                                 </div>
                             </div>
 
-                            <div className="p-4 rounded-xl bg-dark-card border border-dark-border space-y-2">
-                                <h4 className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                            <div className="p-4 rounded-editorial bg-paper border border-rule space-y-2">
+                                <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-status-pass">
                                     Core MVP Features
                                 </h4>
-                                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-200">
+                                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-ink">
                                     {(blueprint.core_features || []).map((feat, idx) => (
                                         <li key={idx} className="flex items-start gap-1.5">
-                                            <Check className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                                            <Check className="w-4 h-4 text-status-pass flex-shrink-0 mt-0.5" />
                                             <span>{feat}</span>
                                         </li>
                                     ))}
                                 </ul>
                             </div>
 
-                            <div className="p-4 rounded-xl bg-dark-card border border-dark-border space-y-2">
+                            <div className="p-4 rounded-editorial bg-paper border border-rule space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-300">
+                                    <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink">
                                         Starter README.md
                                     </h4>
                                     <button
                                         type="button"
                                         onClick={handleCopyReadme}
-                                        className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-dark-bg border border-dark-border text-neon-cyan hover:border-neon-cyan"
+                                        className="studio-btn-secondary inline-flex items-center gap-1 font-mono text-xs px-2.5 py-1"
                                     >
                                         {copiedReadme ? (
                                             <>
-                                                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                                <Check className="w-3.5 h-3.5 text-status-pass" />
                                                 <span>Copied</span>
                                             </>
                                         ) : (
@@ -171,7 +173,7 @@ export default function ProjectBlueprintModal({
                                         )}
                                     </button>
                                 </div>
-                                <pre className="text-xs text-gray-200 bg-dark-bg p-3 rounded-lg overflow-x-auto whitespace-pre-wrap leading-relaxed">
+                                <pre className="font-mono text-xs text-ink bg-surface border border-rule p-3 rounded-editorial overflow-x-auto whitespace-pre-wrap leading-relaxed">
                                     {blueprint.readme_snippet}
                                 </pre>
                             </div>
