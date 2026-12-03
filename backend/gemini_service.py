@@ -105,11 +105,14 @@ class GeminiService:
         Generate content by trying multiple models until one succeeds
         """
         models_to_try = [
-            'gemini-2.0-flash',        # Most reliable current version
-            'gemini-2.0-flash-lite',   # Faster alternative
-            'gemini-2.0-flash-001',    # Pinned version
-            'gemini-2.5-flash',        # Newest experimental
-            'gemini-flash-latest',     # Generic alias
+            'gemini-3.5-flash-lite',    # Recommended fast free-tier model
+            'gemini-flash-lite-latest', # Latest flash-lite alias
+            'gemini-3.5-flash',         # Balanced 3.5 flash
+            'gemini-3.7-flash',         # Newer 3.7 flash
+            'gemini-3.8-flash',         # Latest 3.8 flash
+            'gemini-flash-latest',      # Generic flash alias
+            'gemini-3.1-flash-lite',    # Fallback flash-lite
+            'gemini-4-argon',           # Fallback 4.x model
         ]
         
         last_error = None
@@ -136,18 +139,15 @@ class GeminiService:
                 last_error = e
                 continue
         
-        # If all failed, try to list available models for debugging
-        available_models = []
+        # Log available models on server for debugging without flooding client response
         try:
             print("All specific models failed. Listing available models...")
             for m in genai.list_models():
-                available_models.append(m.name)
                 print(f"Available model: {m.name}")
         except Exception as e:
             print(f"Failed to list models: {str(e)}")
-            available_models = [f"Failed to list models: {str(e)}"]
             
-        error_msg = f"All AI models failed to generate content. Last error: {str(last_error)}. Available models: {', '.join(available_models)}"
+        error_msg = f"All AI models failed to generate content. Last error: {str(last_error)}"
         raise ValueError(error_msg)
 
     @staticmethod
