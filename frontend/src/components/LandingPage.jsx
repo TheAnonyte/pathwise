@@ -859,7 +859,7 @@ export default function LandingPage({
             <footer className="border-t border-rule bg-paper relative z-10">
                 <div className="max-w-6xl mx-auto px-4 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-3">
                     <span className="text-xs text-ink-muted">
-                        Pathwise — Team Anonyte &amp; BrainByte
+                        Pathwise — Team Anonyte
                     </span>
                     <span className="font-mono text-[11px] text-ink-muted">
                         FastAPI • Gemini • Single-column ATS
